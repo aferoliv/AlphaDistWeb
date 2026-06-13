@@ -1,0 +1,18 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/app/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_PATH=/data/alphadist.sqlite
+      - DATA_FILE=/data/Bronsted_smiles.csv
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+

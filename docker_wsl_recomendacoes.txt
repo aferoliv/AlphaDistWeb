@@ -1,0 +1,38 @@
+RECOMENDACOES - DOCKER DESKTOP + WSL2 (Windows)
+Data: 2026-06-12
+Projeto: AlphaDistWeb3.0
+
+Causa do erro identificado
+- Docker Desktop nao inicia porque o WSL nao esta instalado.
+- Erro visto: wsl.exe --version -> exit status 1
+
+Passo a passo recomendado
+1) Abrir PowerShell como Administrador.
+2) Instalar WSL:
+   wsl --install
+3) Reiniciar o Windows.
+4) Validar instalacao:
+   wsl --version
+   wsl --status
+5) Garantir WSL2 como padrao:
+   wsl --set-default-version 2
+6) Abrir Docker Desktop e aguardar iniciar totalmente.
+7) No diretorio do projeto, testar novamente:
+   docker compose up --build -d
+   docker compose ps
+
+Se "wsl --install" falhar
+1) Ativar recursos do Windows (PowerShell Admin):
+   dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart
+   dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
+2) Reiniciar o Windows.
+3) Rodar novamente:
+   wsl --install
+
+Observacao importante
+- Verificar se a virtualizacao esta habilitada na BIOS/UEFI (Intel VT-x ou AMD-V).
+
+Checklist rapido apos reinicio
+- WSL respondendo em: wsl --version
+- Docker Desktop em status Running
+- Containers do projeto ativos em: docker compose ps

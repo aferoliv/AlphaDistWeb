@@ -1,0 +1,17 @@
+{
+  "run": "Run",
+  "category_all": "All categories",
+  "system_placeholder": "Select a system",
+  "max_charge": "Max charge",
+  "chart_title": "Distribution",
+  "table_title": "Variables",
+  "structure_title": "Structure",
+  "legend_hint": "Tip: click legend to hide/show a curve.",
+  "structure_hint": "Loaded from server (SMILES).",
+  "footer_text": "Server-driven calculations (Python + SQL via Podman).",
+  "th_name": "Variable",
+  "th_value": "Value",
+  "th_eq": "Variable = Value",
+  "th_note": "Note",
+  "no_structure": "No structure available"
+}

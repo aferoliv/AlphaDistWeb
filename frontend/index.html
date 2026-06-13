@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AlphaDist Web</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">AlphaDist Web</div>
+
+    <div class="select-stack">
+      <select id="categorySelect" class="control"></select>
+      <select id="systemSelect" class="control"></select>
+    </div>
+
+    <section class="system-preview card compact-card">
+      <div id="headerStructureBox" class="header-structure"></div>
+      <div class="summary-wrap">
+        <table id="summaryTable" class="summary-table">
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="actions">
+      <select id="langSelect" class="control">
+        <option value="pt">PT</option>
+        <option value="en">EN</option>
+      </select>
+      <button id="runBtn" class="btn primary">Run</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <div class="card-title" id="chartTitle">Distribution</div>
+      <canvas id="alphaChart" height="140"></canvas>
+      <div class="hint" id="legendHint">Tip: click legend to hide/show a curve.</div>
+    </section>
+
+    <section class="card">
+      <div class="card-title" id="tableTitle">Variables</div>
+      <div class="table-wrap">
+        <table id="varsTable">
+          <thead>
+            <tr>
+              <th id="thName">Variable</th>
+              <th id="thValue">Value</th>
+              <th id="thEq">Variable = Value</th>
+              <th id="thNote">Note</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title" id="structureTitle">Structure</div>
+      <div id="structureBox" class="structure"></div>
+      <div class="hint" id="structureHint">Loaded from SMILES on server.</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="footerText">Backend-driven calculations (Python + SQL via Podman).</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

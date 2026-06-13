@@ -1,0 +1,81 @@
+sistema	carga 	N	pK1	pK2	pK3	pK4	pK5	pK6	pK7	pK8     REF
+ac_Forte	0	1	-7							A						
+acetico_ac	0	1	4.76							B
+Ag (I)	1	2	12	12.01							A
+Al (3+)	3	5	5.02	5.355	5.69	8.34	10.91				C
+Al(III) 	3	5	5.02	5.355	5.69	8.34	10.91			
+Alanina	1	2	2.348	9.867						
+alumínio	3	3	4.970	9.9	15.3					
+amônio	1	1	9.24							
+anilina	1	1	4.66							
+Arginina	2	3	1.823	8.991	12.48					
+asparagina	1	2	2.140	8.72						
+aspartico-ácido	1	3	1.990	3.999	10.002					
+Ba(2+) 	2	2	13.36	24.36						
+base_forte	1	1	17.997							
+benzóico-ácido	0	1	4.202							
+bipiridina - 2,2	1	1	4.35							
+bórico - ácido	0	1	9.234							
+Ca(2+)	2	2	12.67	14						
+carbônico - ácido	0	2	6.37	10.32						
+Cd(II)  	2	4	10.08	10.27	12.95	14.05				
+cisteína	1	3	1.71	8.36	10.77					
+cítrico - ácido	0	3	3.128	4.762	6.396					
+cloroso-ácido	0	1	1.95							
+Cr(3+)	3	4	4	5.62	7.13	11.02				
+cromato (-2) sem dimerização	-2	2	-0.2	6.51						
+Cu (2+)	2	4	7	7.32	10.68	12.5				
+Dietilamônio	1	1	11.11							
+Dimetilamônio	1	1	10.72							
+EDTA	0	6	0.00	1.5	2.00	2.678	6.161	10.26		
+etanolamina	0	1	9,498							
+Etilamônio	1	1	10.75							
+etilenodiamina	0	2	6.848	9.928						
+Fe (2+)	2	3	6.7	9.5	11.07					
+Fe (3+)	3	4	2.19	3.48	5.69	9.6				
+fenantrolina - 1,10	0	1	4.86							
+fenilanina	1	2	2.20	9.31						
+Fenol	0	1	9.89							
+fosfato	-3	3	1.959	7.125	12.23					
+ftálico - ácido	0	2	2.96	5.41						
+fumárico-ácido	0	2	3.053	4.494						
+glicina	1	2	2.350	9.778						
+glicólico- ácido	0	1	3.831							
+glifosato	1	4	1	2.6	5.6	10.6				
+glutâmico-acido	1	3	2.23	4.42	9.95					
+guanidina	1	1	13.540							
+hemimelítico - acido	0	3	2.88	4.75	7.13					
+hidroquinona	1	2	4.91	9.81						
+Hidroxilamônio	1	1	6.04							
+histidina	2	3	1.7	6.02	9.08					
+imidoacético-ácido	1	3	1.82	2.84	9.79					
+isoleucina	1	2	2.319	9.754						
+leucina	1	2	2.329	9.747						
+lisina	1	3	2.04	9.08	10.69					
+maleico-ácido	0	2	1.910	6.332						
+Metilamônio	1	1	10.7							
+metionina	1	2	2.20	9.05						
+Mg (2+)	2	2	11.44	16.86						
+Ni(II) 	2	3	9.03	10.42	15.28					
+nitrito	0	1	3.292							
+oxalato	0	2	1.271	4.266						
+Pb(2+)	2	4	7.71	9.41	10.94	11.64				
+piperazina	1	2	5.333	9.731						
+piperidina	1	1	11.123							
+Piridínio	1	1	5.15							
+Pirofosfato	0	4	0.8	2.2	6.7	9.4				
+prolina	1	2	1.952	10.64						
+serina	1	2	2.187	9.209						
+sulfato	0	2	-3	1.92082						
+sulfeto	0	2	7.02	13.9						
+Sulfito 	0	2	1.89	7.21						
+tartarato	0	2	3.03	4.54						
+teste	1	8	1	3	5	7	8.5	9	10	11
+tirosina	1	3	2.17	9.19	10.47					
+treonina	1	2	2.088	9.100						
+trietanolamina	0	1	7.762							
+Trietilamônio	1	1	10.762							
+triptofano	1	2	2.35	9.33						
+Tris H+	1	1	8.075							
+valina	1	2	2.286	9.718						
+Zn(II)	2	4	9.6	7.1	11.6	10.48				
