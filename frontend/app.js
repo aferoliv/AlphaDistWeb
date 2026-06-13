@@ -37,6 +37,9 @@ function applyTexts(){
   el("phMaxLabel").textContent = t("ph_max");
   el("fracMinLabel").textContent = t("alpha_min");
   el("fracMaxLabel").textContent = t("alpha_max");
+  el("singlePhTitle").textContent = t("single_ph_title");
+  el("singlePhLabel").textContent = t("single_ph_label");
+  el("singlePhBtn").textContent = t("single_ph_button");
 
   el("thName").textContent = t("th_name");
   el("thValue").textContent = t("th_value");
@@ -290,14 +293,98 @@ async function run(){
   renderTable(payload.table_rows);
 }
 
+async function calculateSinglePh(){
+  const systemId = el("systemSelect").value;
+  const phValue = Number(el("singlePhInput").value);
+  const resultsDiv = el("singlePhResults");
+
+  if (!systemId) {
+    resultsDiv.innerHTML = `<p style="color:#9ca3af">${t("no_data")}</p>`;
+    return;
+  }
+
+  if (!Number.isFinite(phValue)) {
+    resultsDiv.innerHTML = `<p style="color:#9ca3af">${t("no_data")}</p>`;
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/calc/single-ph`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system_id: systemId,
+        ph: phValue,
+        lang: currentLang
+      })
+    });
+
+    if (!res.ok) {
+      resultsDiv.innerHTML = `<p style="color:#9ca3af">${t("no_data")}</p>`;
+      return;
+    }
+
+    const payload = await res.json();
+    renderSinglePhResults(payload);
+  } catch (err) {
+    resultsDiv.innerHTML = `<p style="color:#9ca3af">${t("no_data")}</p>`;
+  }
+}
+
+function renderSinglePhResults(data) {
+  const resultsDiv = el("singlePhResults");
+  resultsDiv.innerHTML = "";
+
+  // Render alpha fractions
+  if (data.alpha_fractions && data.alpha_fractions.length > 0) {
+    const row = document.createElement("div");
+    row.className = "result-row";
+
+    data.alpha_fractions.forEach((fraction, index) => {
+      const item = document.createElement("div");
+      item.className = "result-item";
+      item.innerHTML = `
+        <div class="result-label">α<sub>${index}</sub></div>
+        <div class="result-value">${Number(fraction).toFixed(4)}</div>
+      `;
+      row.appendChild(item);
+    });
+
+    resultsDiv.appendChild(row);
+  }
+
+  // Render effective charge
+  if (data.effective_charge !== undefined && data.effective_charge !== null) {
+    const row = document.createElement("div");
+    row.className = "result-row";
+
+    const item = document.createElement("div");
+    item.className = "result-item";
+    item.innerHTML = `
+      <div class="result-label">${t("effective_charge")}</div>
+      <div class="result-value">${Number(data.effective_charge).toFixed(4)}</div>
+    `;
+    row.appendChild(item);
+
+    resultsDiv.appendChild(row);
+  }
+}
+
 el("langSelect").addEventListener("change", (e) => loadI18n(e.target.value));
 el("categorySelect").addEventListener("change", async (e) => {
   await loadSystems(e.target.value);
   await run();
 });
-el("systemSelect").addEventListener("change", run);
+el("systemSelect").addEventListener("change", async (e) => {
+  await run();
+  await calculateSinglePh();
+});
 el("runBtn").addEventListener("click", run);
 el("applyAxisBtn").addEventListener("click", run);
+el("singlePhBtn").addEventListener("click", calculateSinglePh);
+el("singlePhInput").addEventListener("keypress", (e) => {
+  if (e.key === "Enter") calculateSinglePh();
+});
 
 (async function init(){
   await loadI18n("pt");

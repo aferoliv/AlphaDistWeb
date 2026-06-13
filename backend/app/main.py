@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 from db import get_systems, get_system_by_id, get_smiles_by_id, get_categories
-from calc import alpha_datasets_for_system
+from calc import alpha_datasets_for_system, calculate_single_ph
 from structure import smiles_to_svg
 
 app = FastAPI(title="AlphaDist API")
@@ -21,6 +21,11 @@ class AlphaRequest(BaseModel):
     ph_min: float = 0.0
     ph_max: float = 14.0
     ph_points: int = 281
+    lang: str = "pt"
+
+class SinglePhRequest(BaseModel):
+    system_id: str
+    ph: float
     lang: str = "pt"
 
 @app.get("/api/categories")
@@ -54,6 +59,15 @@ def api_calc_alpha(req: AlphaRequest):
         lang=req.lang,
     )
     return {"datasets": datasets, "table_rows": table_rows}
+
+@app.post("/api/calc/single-ph")
+def api_calc_single_ph(req: SinglePhRequest):
+    s = get_system_by_id(req.system_id)
+    if not s:
+        raise HTTPException(404, "system not found")
+
+    result = calculate_single_ph(system=s, ph=req.ph)
+    return result
 
 @app.get("/api/structure/{system_id}", response_class=PlainTextResponse)
 def api_structure(system_id: str):

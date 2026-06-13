@@ -18,5 +18,11 @@
   "ph_max": "pH máx",
   "alpha_min": "α mín",
   "alpha_max": "α máx",
-  "apply_axes": "Aplicar eixos"
+  "apply_axes": "Aplicar eixos",
+  "single_ph_title": "Cálculo em pH específico",
+  "single_ph_label": "Digite um pH:",
+  "single_ph_button": "Calcular",
+  "alpha_fraction": "Fração α",
+  "effective_charge": "Carga efetiva",
+  "no_data": "Nenhum dado"
 }

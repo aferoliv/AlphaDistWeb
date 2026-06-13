@@ -98,3 +98,25 @@ def alpha_datasets_for_system(
         )
 
     return datasets, table_rows
+
+
+def calculate_single_ph(system: dict[str, Any], ph: float) -> dict[str, Any]:
+    """Calculate alpha fractions and effective charge for a specific pH."""
+    pka_values = sorted(float(value) for value in system.get("pka_values", []))
+    charge = int(system.get("charge", 0))
+
+    # Calculate alpha fractions at this pH
+    alpha_fractions = _alpha_terms(pka_values, ph)
+
+    # Calculate effective charge
+    # Each state i has charge = initial_charge + i
+    # Q_eff = Σ(charge_i × α_i) = Σ((initial_charge + i) × α_i)
+    effective_charge = charge  # Start with initial charge (state 0)
+    for i in range(1, len(alpha_fractions)):
+        effective_charge += i * alpha_fractions[i]
+
+    return {
+        "ph": ph,
+        "alpha_fractions": alpha_fractions,
+        "effective_charge": effective_charge,
+    }

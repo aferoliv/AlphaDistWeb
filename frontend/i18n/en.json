@@ -18,5 +18,11 @@
   "ph_max": "pH max",
   "alpha_min": "α min",
   "alpha_max": "α max",
-  "apply_axes": "Apply axes"
+  "apply_axes": "Apply axes",
+  "single_ph_title": "Calculate at specific pH",
+  "single_ph_label": "Enter a pH:",
+  "single_ph_button": "Calculate",
+  "alpha_fraction": "Alpha fraction",
+  "effective_charge": "Effective charge",
+  "no_data": "No data"
 }
