@@ -45,6 +45,15 @@
 
       <section class="panel block block-variables">
         <div class="card-title" id="tableTitle">Variáveis</div>
+        
+        <div class="single-ph-section">
+          <div class="single-ph-controls">
+            <label for="singlePhInput" id="singlePhLabel">Digite um pH:</label>
+            <input id="singlePhInput" type="number" step="0.1" min="0" max="14" value="7" />
+            <button id="singlePhBtn" class="btn">Calcular</button>
+          </div>
+        </div>
+
         <div class="table-wrap">
           <table id="varsTable">
             <thead>
@@ -57,16 +66,6 @@
             </thead>
             <tbody></tbody>
           </table>
-        </div>
-
-        <div class="single-ph-section">
-          <div class="card-title" id="singlePhTitle" style="font-size: 0.95em; margin-top: 1.5em;">Cálculo em pH específico</div>
-          <div class="single-ph-controls">
-            <label for="singlePhInput" id="singlePhLabel">Digite um pH:</label>
-            <input id="singlePhInput" type="number" step="0.1" min="0" max="14" value="7" />
-            <button id="singlePhBtn" class="btn">Calcular</button>
-          </div>
-          <div id="singlePhResults" class="single-ph-results"></div>
         </div>
       </section>
 

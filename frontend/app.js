@@ -37,7 +37,6 @@ function applyTexts(){
   el("phMaxLabel").textContent = t("ph_max");
   el("fracMinLabel").textContent = t("alpha_min");
   el("fracMaxLabel").textContent = t("alpha_max");
-  el("singlePhTitle").textContent = t("single_ph_title");
   el("singlePhLabel").textContent = t("single_ph_label");
   el("singlePhBtn").textContent = t("single_ph_button");
 
@@ -290,21 +289,22 @@ async function run(){
 
   // datasets: [{label, data:[{x,y}...]}]
   buildChart(payload.datasets, axes);
-  renderTable(payload.table_rows);
+  
+  // Calculate single pH results automatically
+  await calculateSinglePh();
 }
 
 async function calculateSinglePh(){
   const systemId = el("systemSelect").value;
   const phValue = Number(el("singlePhInput").value);
-  const resultsDiv = el("singlePhResults");
 
   if (!systemId) {
-    resultsDiv.innerHTML = `<p style="color:#9ca3af">${t("no_data")}</p>`;
+    renderTable([]);
     return;
   }
 
   if (!Number.isFinite(phValue)) {
-    resultsDiv.innerHTML = `<p style="color:#9ca3af">${t("no_data")}</p>`;
+    renderTable([]);
     return;
   }
 
@@ -320,54 +320,59 @@ async function calculateSinglePh(){
     });
 
     if (!res.ok) {
-      resultsDiv.innerHTML = `<p style="color:#9ca3af">${t("no_data")}</p>`;
+      renderTable([]);
       return;
     }
 
     const payload = await res.json();
-    renderSinglePhResults(payload);
+    renderSinglePhResultsAsTable(payload);
   } catch (err) {
-    resultsDiv.innerHTML = `<p style="color:#9ca3af">${t("no_data")}</p>`;
+    renderTable([]);
   }
 }
 
-function renderSinglePhResults(data) {
-  const resultsDiv = el("singlePhResults");
-  resultsDiv.innerHTML = "";
+function renderSinglePhResultsAsTable(data) {
+  const rows = [];
 
-  // Render alpha fractions
+  // Add pH value
+  rows.push({
+    name: "pH",
+    value: data.ph,
+    format: "0.00",
+    note: "current pH"
+  });
+
+  // Add alpha fractions
   if (data.alpha_fractions && data.alpha_fractions.length > 0) {
-    const row = document.createElement("div");
-    row.className = "result-row";
-
     data.alpha_fractions.forEach((fraction, index) => {
-      const item = document.createElement("div");
-      item.className = "result-item";
-      item.innerHTML = `
-        <div class="result-label">α<sub>${index}</sub></div>
-        <div class="result-value">${Number(fraction).toFixed(4)}</div>
-      `;
-      row.appendChild(item);
+      rows.push({
+        name: `α${_to_subscript(index)}`,
+        value: fraction,
+        format: "0.0000",
+        note: `species ${index}`
+      });
     });
-
-    resultsDiv.appendChild(row);
   }
 
-  // Render effective charge
+  // Add effective charge
   if (data.effective_charge !== undefined && data.effective_charge !== null) {
-    const row = document.createElement("div");
-    row.className = "result-row";
-
-    const item = document.createElement("div");
-    item.className = "result-item";
-    item.innerHTML = `
-      <div class="result-label">${t("effective_charge")}</div>
-      <div class="result-value">${Number(data.effective_charge).toFixed(4)}</div>
-    `;
-    row.appendChild(item);
-
-    resultsDiv.appendChild(row);
+    rows.push({
+      name: t("effective_charge"),
+      value: data.effective_charge,
+      format: "0.0000",
+      note: "Q = charge_initial + Σ(i × αᵢ)"
+    });
   }
+
+  renderTable(rows);
+}
+
+function _to_subscript(value) {
+  const table = "₀₁₂₃₄₅₆₇₈₉";
+  return String(value).split("").map(c => {
+    const idx = parseInt(c);
+    return isNaN(idx) ? c : table[idx];
+  }).join("");
 }
 
 el("langSelect").addEventListener("change", (e) => loadI18n(e.target.value));
@@ -375,10 +380,7 @@ el("categorySelect").addEventListener("change", async (e) => {
   await loadSystems(e.target.value);
   await run();
 });
-el("systemSelect").addEventListener("change", async (e) => {
-  await run();
-  await calculateSinglePh();
-});
+el("systemSelect").addEventListener("change", run);
 el("runBtn").addEventListener("click", run);
 el("applyAxisBtn").addEventListener("click", run);
 el("singlePhBtn").addEventListener("click", calculateSinglePh);

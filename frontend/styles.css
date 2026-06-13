@@ -376,9 +376,9 @@ th{
 }
 
 .single-ph-section {
-  margin-top: 2em;
-  padding-top: 1.5em;
-  border-top: 1px solid rgba(255, 255, 255, .08);
+  margin-bottom: 1.5em;
+  padding-bottom: 1.5em;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
 
 .single-ph-controls {
