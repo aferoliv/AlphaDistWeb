@@ -9,66 +9,106 @@
 </head>
 
 <body>
-  <header class="topbar">
-    <div class="brand">AlphaDist Web</div>
-
-    <div class="select-stack">
-      <select id="categorySelect" class="control"></select>
-      <select id="systemSelect" class="control"></select>
-    </div>
-
-    <section class="system-preview card compact-card">
-      <div id="headerStructureBox" class="header-structure"></div>
-      <div class="summary-wrap">
-        <table id="summaryTable" class="summary-table">
-          <tbody></tbody>
-        </table>
+  <div class="page-frame">
+    <header class="panel header-panel header-bar">
+     
+      <div class="header-logos">
+        <div class="logo-card logo-left">
+          <img class="logo-image" src="/assets/Logo UFV.png" alt="Logo UFV" />
+        </div>
+        <div class="header-title">AlphaDist Web</div>
+        <div class="logo-card logo-right">
+            <img class="logo-image" src="/assets/Logo nova colorida.png" alt="Logo LAQUA" />
+        </div>
       </div>
-    </section>
+    </header>
 
-    <div class="actions">
-      <select id="langSelect" class="control">
-        <option value="pt">PT</option>
-        <option value="en">EN</option>
-      </select>
-      <button id="runBtn" class="btn primary">Run</button>
-    </div>
-  </header>
+    <main class="grid-6">
+      <section class="panel block block-controls">
+        <div class="card-title" id="controlsTitle">Controles</div>
+        <div class="select-stack">
+          <select id="categorySelect" class="control"></select>
+          <select id="systemSelect" class="control"></select>
+          <select id="langSelect" class="control">
+            <option value="pt">PT</option>
+            <option value="en">EN</option>
+          </select>
+          <button id="runBtn" class="btn primary">Run</button>
+        </div>
+        <div class="summary-subtitle">pKa / carga máxima</div>
+        <div class="summary-wrap summary-wrap-vertical">
+          <table id="summaryTable" class="summary-table">
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
 
-  <main class="grid">
-    <section class="card">
-      <div class="card-title" id="chartTitle">Distribution</div>
-      <canvas id="alphaChart" height="140"></canvas>
-      <div class="hint" id="legendHint">Tip: click legend to hide/show a curve.</div>
-    </section>
+      <section class="panel block block-variables">
+        <div class="card-title" id="tableTitle">Variáveis</div>
+        <div class="table-wrap">
+          <table id="varsTable">
+            <thead>
+              <tr>
+                <th id="thName">Variable</th>
+                <th id="thValue">Value</th>
+                <th id="thEq">Variable = Value</th>
+                <th id="thNote">Note</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
 
-    <section class="card">
-      <div class="card-title" id="tableTitle">Variables</div>
-      <div class="table-wrap">
-        <table id="varsTable">
-          <thead>
-            <tr>
-              <th id="thName">Variable</th>
-              <th id="thValue">Value</th>
-              <th id="thEq">Variable = Value</th>
-              <th id="thNote">Note</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
+      <section class="panel block block-chart">
+        <div class="card-title" id="chartTitle">Gráfico de distribuição de Espécies</div>
+        <div class="chart-shell">
+          <canvas id="alphaChart" height="140"></canvas>
+        </div>
+        <div class="axis-controls" id="axisControls">
+          <div class="axis-field">
+            <label for="phMinInput" id="phMinLabel">pH mín</label>
+            <input id="phMinInput" class="axis-input" type="number" step="0.1" value="1" min="-5" max="20" />
+          </div>
+          <div class="axis-field">
+            <label for="phMaxInput" id="phMaxLabel">pH máx</label>
+            <input id="phMaxInput" class="axis-input" type="number" step="0.1" value="13" min="-5" max="20" />
+          </div>
+          <div class="axis-field">
+            <label for="fracMinInput" id="fracMinLabel">α mín</label>
+            <input id="fracMinInput" class="axis-input" type="number" step="0.01" value="0" min="0" max="1" />
+          </div>
+          <div class="axis-field">
+            <label for="fracMaxInput" id="fracMaxLabel">α máx</label>
+            <input id="fracMaxInput" class="axis-input" type="number" step="0.01" value="1" min="0" max="1" />
+          </div>
+          <button id="applyAxisBtn" class="btn">Aplicar eixos</button>
+        </div>
+        <div class="hint" id="legendHint">Tip: click legend to hide/show a curve.</div>
+      </section>
 
-    <section class="card">
-      <div class="card-title" id="structureTitle">Structure</div>
-      <div id="structureBox" class="structure"></div>
-      <div class="hint" id="structureHint">Loaded from SMILES on server.</div>
-    </section>
-  </main>
+      <section class="panel block block-structure">
+        <div class="card-title" id="structureTitle">Structure</div>
+        <div id="structureBox" class="structure"></div>
+        <div class="hint" id="structureHint">Loaded from SMILES on server.</div>
+      </section>
 
-  <footer class="footer">
-    <span id="footerText">Backend-driven calculations (Python + SQL via Podman).</span>
-  </footer>
+      <section class="panel block block-summary">
+        <div class="card-title">Resumo estrutural</div>
+        <div id="headerStructureBox" class="header-structure"></div>
+      </section>
+
+      <section class="panel block block-footerinfo">
+        <div class="card-title">Informação</div>
+        <div class="footer-card-copy">Backend-driven calculations (Python + SQL via Podman).</div>
+        <a class="footer-mail footer-mail-inline" href="mailto:analise.quimica@ufv.br">analise.quimica@ufv.br</a>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="footerText">Backend-driven calculations (Python + SQL via Podman).</span>
+    </footer>
+  </div>
 
   <script src="app.js"></script>
 </body>

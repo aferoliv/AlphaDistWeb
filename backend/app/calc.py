@@ -4,6 +4,11 @@ import math
 from typing import Any
 
 
+def _to_subscript(value: int) -> str:
+    table = str.maketrans("0123456789-", "₀₁₂₃₄₅₆₇₈₉₋")
+    return str(value).translate(table)
+
+
 def _alpha_terms(pka_values: list[float], ph: float) -> list[float]:
     terms = [1.0]
     cumulative = 0.0
@@ -32,7 +37,6 @@ def alpha_datasets_for_system(
     step = (ph_max - ph_min) / (point_count - 1)
 
     ph_values = [ph_min + (step * index) for index in range(point_count)]
-    label_prefix = "Espécie" if lang.lower().startswith("pt") else "Species"
 
     series: list[list[dict[str, float]]] = [
         [] for _ in range(len(pka_values) + 1)
@@ -57,10 +61,9 @@ def alpha_datasets_for_system(
 
     datasets: list[dict[str, Any]] = []
     for species_index, points in enumerate(series):
-        species_charge = charge - species_index
         datasets.append(
             {
-                "label": f"{label_prefix} {species_index} (z={species_charge:+d})",
+                "label": f"α{_to_subscript(species_index)}",
                 "data": points,
                 "borderColor": palette[species_index % len(palette)],
                 "backgroundColor": palette[species_index % len(palette)],

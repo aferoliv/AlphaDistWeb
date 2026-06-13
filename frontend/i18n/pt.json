@@ -3,7 +3,7 @@
   "category_all": "Todas as categorias",
   "system_placeholder": "Selecione um sistema",
   "max_charge": "Carga máxima",
-  "chart_title": "Distribuição",
+  "chart_title": "Gráfico de distribuição de Espécies",
   "table_title": "Variáveis",
   "structure_title": "Estrutura",
   "legend_hint": "Dica: clique na legenda para esconder/mostrar uma curva.",
@@ -13,5 +13,10 @@
   "th_value": "Valor",
   "th_eq": "Variável = Valor",
   "th_note": "Nota",
-  "no_structure": "Sem estrutura disponível"
+  "no_structure": "Sem estrutura disponível",
+  "ph_min": "pH mín",
+  "ph_max": "pH máx",
+  "alpha_min": "α mín",
+  "alpha_max": "α máx",
+  "apply_axes": "Aplicar eixos"
 }

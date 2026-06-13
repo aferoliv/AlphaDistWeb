@@ -6,10 +6,17 @@ let i18n = {};
 let currentLang = "pt";
 let chart = null;
 
+const DEFAULT_AXES = {
+  phMin: 1,
+  phMax: 13,
+  fracMin: 0,
+  fracMax: 1,
+};
+
 const el = (id) => document.getElementById(id);
 
 async function loadI18n(lang){
-  const res = await fetch(`i18n/${lang}.json`);
+  const res = await fetch(`i18n/${lang}.json?v=20260612`);
   i18n = await res.json();
   currentLang = lang;
   applyTexts();
@@ -19,12 +26,17 @@ function t(key){ return i18n[key] ?? key; }
 
 function applyTexts(){
   el("runBtn").textContent = t("run");
+  el("applyAxisBtn").textContent = t("apply_axes");
   el("chartTitle").textContent = t("chart_title");
   el("tableTitle").textContent = t("table_title");
   el("structureTitle").textContent = t("structure_title");
   el("legendHint").textContent = t("legend_hint");
   el("structureHint").textContent = t("structure_hint");
   el("footerText").textContent = t("footer_text");
+  el("phMinLabel").textContent = t("ph_min");
+  el("phMaxLabel").textContent = t("ph_max");
+  el("fracMinLabel").textContent = t("alpha_min");
+  el("fracMaxLabel").textContent = t("alpha_max");
 
   el("thName").textContent = t("th_name");
   el("thValue").textContent = t("th_value");
@@ -78,24 +90,102 @@ async function loadSystems(category){
   });
 }
 
-function buildChart(datasets){
-  const ctx = el("alphaChart").getContext("2d");
-  if(chart) chart.destroy();
+function getAxisSettings(){
+  const phMinInput = Number(el("phMinInput").value);
+  const phMaxInput = Number(el("phMaxInput").value);
+  const fracMinInput = Number(el("fracMinInput").value);
+  const fracMaxInput = Number(el("fracMaxInput").value);
 
-  chart = new Chart(ctx, {
+  let phMin = Number.isFinite(phMinInput) ? phMinInput : DEFAULT_AXES.phMin;
+  let phMax = Number.isFinite(phMaxInput) ? phMaxInput : DEFAULT_AXES.phMax;
+  let fracMin = Number.isFinite(fracMinInput) ? fracMinInput : DEFAULT_AXES.fracMin;
+  let fracMax = Number.isFinite(fracMaxInput) ? fracMaxInput : DEFAULT_AXES.fracMax;
+
+  if (phMin > phMax) {
+    [phMin, phMax] = [phMax, phMin];
+  }
+
+  fracMin = Math.max(0, Math.min(1, fracMin));
+  fracMax = Math.max(0, Math.min(1, fracMax));
+  if (fracMin > fracMax) {
+    [fracMin, fracMax] = [fracMax, fracMin];
+  }
+
+  if (phMin === phMax) phMax = phMin + 0.1;
+  if (fracMin === fracMax) fracMax = Math.min(1, fracMin + 0.01);
+
+  el("phMinInput").value = phMin.toFixed(2).replace(/\.00$/, "");
+  el("phMaxInput").value = phMax.toFixed(2).replace(/\.00$/, "");
+  el("fracMinInput").value = fracMin.toFixed(2).replace(/\.00$/, "");
+  el("fracMaxInput").value = fracMax.toFixed(2).replace(/\.00$/, "");
+
+  return { phMin, phMax, fracMin, fracMax };
+}
+
+function buildChart(datasets, axes){
+  // Find the canvas and its container
+  const oldCanvas = el("alphaChart");
+  const container = oldCanvas.parentElement;
+  
+  // Destroy any existing chart
+  if(window.chart) {
+    try {
+      window.chart.destroy();
+    } catch(e) {}
+  }
+  
+  // Remove and recreate the canvas completely to avoid "already in use" error
+  oldCanvas.remove();
+  const newCanvas = document.createElement("canvas");
+  newCanvas.id = "alphaChart";
+  newCanvas.style.maxHeight = "400px";
+  container.appendChild(newCanvas);
+  
+  const ctx = newCanvas.getContext("2d");
+  
+  window.chart = new Chart(ctx, {
     type: "line",
     data: { datasets },
     options: {
       responsive: true,
-      parsing: false, // usaremos {x,y}
+      parsing: false,
       interaction: { mode: "nearest", intersect: false },
       plugins: {
-        legend: { display: true }, // Chart.js já permite hide/show clicando
-        tooltip: { enabled: true }
+        legend: { display: true },
+        tooltip: {
+          enabled: true,
+          callbacks: {
+            title: (items) => {
+              if (!items || items.length === 0) return "";
+              return `pH = ${Number(items[0].parsed.x).toFixed(2)}`;
+            },
+            label: (context) => `${context.dataset.label} = ${Number(context.parsed.y).toFixed(3)}`,
+          }
+        }
       },
       scales: {
-        x: { title: { display: true, text: "pH" } },
-        y: { title: { display: true, text: "α" }, min: 0, max: 1 }
+        x: {
+          type: "linear",
+          min: axes.phMin,
+          max: axes.phMax,
+          title: { display: true, text: "pH", color: "#e3edf6" },
+          border: { color: "rgba(173, 204, 224, 0.75)" },
+          grid: { color: "rgba(154, 190, 214, 0.20)" },
+          ticks: {
+            color: "#d8e6f2",
+            stepSize: 1,
+            autoSkip: false,
+            callback: (value) => Number(value).toFixed(0)
+          }
+        },
+        y: {
+          title: { display: true, text: "α", color: "#e3edf6" },
+          border: { color: "rgba(173, 204, 224, 0.75)" },
+          grid: { color: "rgba(154, 190, 214, 0.20)" },
+          ticks: { color: "#d8e6f2" },
+          min: axes.fracMin,
+          max: axes.fracMax
+        }
       }
     }
   });
@@ -174,6 +264,7 @@ async function loadSystemSummary(systemId){
 
 async function run(){
   const systemId = el("systemSelect").value;
+  const axes = getAxisSettings();
 
   await Promise.all([
     loadStructure(systemId),
@@ -185,8 +276,8 @@ async function run(){
     headers: { "Content-Type":"application/json" },
     body: JSON.stringify({
       system_id: systemId,
-      ph_min: 0,
-      ph_max: 14,
+      ph_min: axes.phMin,
+      ph_max: axes.phMax,
       ph_points: 281,
       lang: currentLang
     })
@@ -195,7 +286,7 @@ async function run(){
   const payload = await res.json();
 
   // datasets: [{label, data:[{x,y}...]}]
-  buildChart(payload.datasets);
+  buildChart(payload.datasets, axes);
   renderTable(payload.table_rows);
 }
 
@@ -206,6 +297,7 @@ el("categorySelect").addEventListener("change", async (e) => {
 });
 el("systemSelect").addEventListener("change", run);
 el("runBtn").addEventListener("click", run);
+el("applyAxisBtn").addEventListener("click", run);
 
 (async function init(){
   await loadI18n("pt");

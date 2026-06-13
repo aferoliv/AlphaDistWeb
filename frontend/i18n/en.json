@@ -3,7 +3,7 @@
   "category_all": "All categories",
   "system_placeholder": "Select a system",
   "max_charge": "Max charge",
-  "chart_title": "Distribution",
+  "chart_title": "Species distribution chart",
   "table_title": "Variables",
   "structure_title": "Structure",
   "legend_hint": "Tip: click legend to hide/show a curve.",
@@ -13,5 +13,10 @@
   "th_value": "Value",
   "th_eq": "Variable = Value",
   "th_note": "Note",
-  "no_structure": "No structure available"
+  "no_structure": "No structure available",
+  "ph_min": "pH min",
+  "ph_max": "pH max",
+  "alpha_min": "α min",
+  "alpha_max": "α max",
+  "apply_axes": "Apply axes"
 }
