@@ -58,6 +58,20 @@ body::before{
   padding:14px 14px 12px;
 }
 
+.header-lang-wrap{
+  display:flex;
+  justify-content:flex-end;
+  margin-bottom:10px;
+}
+
+.header-lang-control{
+  width:96px;
+  min-height:38px;
+  padding:8px 12px;
+  border-radius:10px;
+  font-size:.9rem;
+}
+
 .header-title{
   margin:0 0 10px;
   font-size:1.05rem;
@@ -93,7 +107,7 @@ body::before{
 
 .grid-6{
   display:grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap:18px;
   align-items:stretch;
   margin-top:16px;
@@ -169,20 +183,24 @@ body::before{
 }
 
 .block-controls{
+  grid-column: span 1;
   min-height:420px;
 }
 
 .block-variables{
+  grid-column: span 1;
   min-height:420px;
 }
 
 .block-chart{
+  grid-column: span 4;
   min-height:420px;
 }
 
 .block-structure,
 .block-summary,
 .block-footerinfo{
+  grid-column: span 2;
   min-height:320px;
 }
 
@@ -331,6 +349,18 @@ th{
   .grid-6{
     grid-template-columns:repeat(2, minmax(0, 1fr));
   }
+
+  .block-controls,
+  .block-variables,
+  .block-structure,
+  .block-summary,
+  .block-footerinfo{
+    grid-column: span 1;
+  }
+
+  .block-chart{
+    grid-column: span 2;
+  }
 }
 
 @media (max-width: 760px){
@@ -347,6 +377,10 @@ th{
     grid-template-columns:1fr;
   }
 
+  .header-lang-wrap{
+    justify-content:flex-start;
+  }
+
   .grid-6{
     grid-template-columns:1fr;
   }
@@ -358,6 +392,7 @@ th{
   .block-structure,
   .block-summary,
   .block-footerinfo{
+    grid-column: span 1;
     min-height:auto;
   }
 
@@ -382,11 +417,14 @@ th{
 }
 
 .single-ph-controls {
-  display: flex;
+  display: grid;
   gap: 10px;
-  align-items: end;
   margin-bottom: 1em;
-  flex-wrap: wrap;
+}
+
+.single-ph-field {
+  display: grid;
+  gap: 6px;
 }
 
 .single-ph-controls label {
@@ -404,13 +442,7 @@ th{
   padding: 8px 10px;
   min-height: 40px;
   font-size: .95rem;
-  width: 120px;
-}
-
-.single-ph-controls .btn {
-  min-height: 40px;
-  padding: 8px 20px;
-  font-size: .95rem;
+  width: 100%;
 }
 
 .single-ph-results {

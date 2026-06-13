@@ -11,7 +11,13 @@
 <body>
   <div class="page-frame">
     <header class="panel header-panel header-bar">
-     
+      <div class="header-lang-wrap">
+        <select id="langSelect" class="control header-lang-control" aria-label="Idioma">
+          <option value="pt">PT</option>
+          <option value="en">EN</option>
+        </select>
+      </div>
+
       <div class="header-logos">
         <div class="logo-card logo-left">
           <img class="logo-image" src="/assets/Logo UFV.png" alt="Logo UFV" />
@@ -29,11 +35,6 @@
         <div class="select-stack">
           <select id="categorySelect" class="control"></select>
           <select id="systemSelect" class="control"></select>
-          <select id="langSelect" class="control">
-            <option value="pt">PT</option>
-            <option value="en">EN</option>
-          </select>
-          <button id="runBtn" class="btn primary">Run</button>
         </div>
         <div class="summary-subtitle">pKa / carga máxima</div>
         <div class="summary-wrap summary-wrap-vertical">
@@ -48,9 +49,14 @@
         
         <div class="single-ph-section">
           <div class="single-ph-controls">
-            <label for="singlePhInput" id="singlePhLabel">Digite um pH:</label>
-            <input id="singlePhInput" type="number" step="0.1" min="0" max="14" value="7" />
-            <button id="singlePhBtn" class="btn">Calcular</button>
+            <div class="single-ph-field">
+              <label for="singlePhInput" id="singlePhLabel">pH:</label>
+              <input id="singlePhInput" type="number" step="0.1" min="0" max="14" value="7" />
+            </div>
+            <div class="single-ph-field">
+              <label for="concentrationInput" id="concentrationLabel">Concentração /(mol/L):</label>
+              <input id="concentrationInput" type="number" step="0.0001" min="0" value="0.0001" />
+            </div>
           </div>
         </div>
 
@@ -60,8 +66,6 @@
               <tr>
                 <th id="thName">Variable</th>
                 <th id="thValue">Value</th>
-                <th id="thEq">Variable = Value</th>
-                <th id="thNote">Note</th>
               </tr>
             </thead>
             <tbody></tbody>

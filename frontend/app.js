@@ -5,6 +5,7 @@ const API_BASE = (location.hostname === "localhost" || location.hostname === "12
 let i18n = {};
 let currentLang = "pt";
 let chart = null;
+let singlePhDebounceTimer = null;
 
 const DEFAULT_AXES = {
   phMin: 1,
@@ -16,7 +17,7 @@ const DEFAULT_AXES = {
 const el = (id) => document.getElementById(id);
 
 async function loadI18n(lang){
-  const res = await fetch(`i18n/${lang}.json?v=20260612`);
+  const res = await fetch(`i18n/${lang}.json?v=20260613`);
   i18n = await res.json();
   currentLang = lang;
   applyTexts();
@@ -25,7 +26,6 @@ async function loadI18n(lang){
 function t(key){ return i18n[key] ?? key; }
 
 function applyTexts(){
-  el("runBtn").textContent = t("run");
   el("applyAxisBtn").textContent = t("apply_axes");
   el("chartTitle").textContent = t("chart_title");
   el("tableTitle").textContent = t("table_title");
@@ -38,12 +38,10 @@ function applyTexts(){
   el("fracMinLabel").textContent = t("alpha_min");
   el("fracMaxLabel").textContent = t("alpha_max");
   el("singlePhLabel").textContent = t("single_ph_label");
-  el("singlePhBtn").textContent = t("single_ph_button");
+  el("concentrationLabel").textContent = t("concentration_label");
 
   el("thName").textContent = t("th_name");
   el("thValue").textContent = t("th_value");
-  el("thEq").textContent = t("th_eq");
-  el("thNote").textContent = t("th_note");
 
   // update placeholder options if still empty
   const catSel = el("categorySelect");
@@ -150,6 +148,7 @@ function buildChart(datasets, axes){
     data: { datasets },
     options: {
       responsive: true,
+      maintainAspectRatio: false,
       parsing: false,
       interaction: { mode: "nearest", intersect: false },
       plugins: {
@@ -236,8 +235,6 @@ function renderTable(rows){
     tr.innerHTML = `
       <td>${r.name}</td>
       <td>${valueText}</td>
-      <td>${r.name} = ${valueText}</td>
-      <td>${r.note ?? ""}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -391,17 +388,32 @@ function _to_subscript(value) {
   }).join("");
 }
 
+function scheduleSinglePhCalculation() {
+  if (singlePhDebounceTimer) {
+    clearTimeout(singlePhDebounceTimer);
+  }
+  singlePhDebounceTimer = setTimeout(() => {
+    calculateSinglePh();
+  }, 300);
+}
+
 el("langSelect").addEventListener("change", (e) => loadI18n(e.target.value));
 el("categorySelect").addEventListener("change", async (e) => {
   await loadSystems(e.target.value);
   await run();
 });
 el("systemSelect").addEventListener("change", run);
-el("runBtn").addEventListener("click", run);
 el("applyAxisBtn").addEventListener("click", run);
-el("singlePhBtn").addEventListener("click", calculateSinglePh);
+el("singlePhInput").addEventListener("input", scheduleSinglePhCalculation);
+el("singlePhInput").addEventListener("change", calculateSinglePh);
 el("singlePhInput").addEventListener("keypress", (e) => {
-  if (e.key === "Enter") calculateSinglePh();
+  if (e.key === "Enter") {
+    if (singlePhDebounceTimer) {
+      clearTimeout(singlePhDebounceTimer);
+      singlePhDebounceTimer = null;
+    }
+    calculateSinglePh();
+  }
 });
 
 (async function init(){
