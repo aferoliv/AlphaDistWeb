@@ -108,6 +108,14 @@ def calculate_single_ph(system: dict[str, Any], ph: float) -> dict[str, Any]:
     # Calculate alpha fractions at this pH
     alpha_fractions = _alpha_terms(pka_values, ph)
 
+    # Calculate log of alpha fractions
+    log_alpha_fractions = []
+    for alpha in alpha_fractions:
+        if alpha > 0:
+            log_alpha_fractions.append(math.log10(alpha))
+        else:
+            log_alpha_fractions.append(float('-inf'))  # or None, depending on preference
+
     # Calculate effective charge
     # Each state i has charge = initial_charge + i
     # Q_eff = Σ(charge_i × α_i) = Σ((initial_charge + i) × α_i)
@@ -122,6 +130,7 @@ def calculate_single_ph(system: dict[str, Any], ph: float) -> dict[str, Any]:
     return {
         "ph": ph,
         "alpha_fractions": alpha_fractions,
+        "log_alpha_fractions": log_alpha_fractions,
         "effective_charge": effective_charge,
         "water_concentration": water_concentration,
     }

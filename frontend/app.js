@@ -195,6 +195,8 @@ function buildChart(datasets, axes){
 
 function fmtNumber(v, fmt){
   if(v === null || v === undefined) return "";
+  if(typeof v === "string") return v;  // If already a string (like "-∞"), return as-is
+  if(fmt === "" || fmt === null || fmt === undefined) return String(v);  // If no format, return raw
   // fmt exemplo: "0.000" => 3 casas
   const m = fmt.match(/0\.(0+)/);
   const d = m ? m[1].length : 3;
@@ -342,6 +344,18 @@ function renderSinglePhResultsAsTable(data) {
         value: fraction,
         format: "0.0000",
         note: `espécie ${index}`
+      });
+    });
+  }
+
+  // Add log alpha fractions
+  if (data.log_alpha_fractions && data.log_alpha_fractions.length > 0) {
+    data.log_alpha_fractions.forEach((logAlpha, index) => {
+      rows.push({
+        name: `log α${_to_subscript(index)}`,
+        value: logAlpha === -Infinity ? "-∞" : logAlpha,
+        format: logAlpha === -Infinity ? "" : "0.0000",
+        note: `log(espécie ${index})`
       });
     });
   }
