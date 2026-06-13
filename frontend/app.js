@@ -334,14 +334,6 @@ async function calculateSinglePh(){
 function renderSinglePhResultsAsTable(data) {
   const rows = [];
 
-  // Add pH value
-  rows.push({
-    name: "pH",
-    value: data.ph,
-    format: "0.00",
-    note: "current pH"
-  });
-
   // Add alpha fractions
   if (data.alpha_fractions && data.alpha_fractions.length > 0) {
     data.alpha_fractions.forEach((fraction, index) => {
@@ -349,18 +341,28 @@ function renderSinglePhResultsAsTable(data) {
         name: `α${_to_subscript(index)}`,
         value: fraction,
         format: "0.0000",
-        note: `species ${index}`
+        note: `espécie ${index}`
       });
     });
   }
 
-  // Add effective charge
+  // Add water concentration (Wat)
+  if (data.water_concentration !== undefined && data.water_concentration !== null) {
+    rows.push({
+      name: "Wat",
+      value: data.water_concentration,
+      format: "0.0000",
+      note: "mol/L"
+    });
+  }
+
+  // Add effective charge (qe)
   if (data.effective_charge !== undefined && data.effective_charge !== null) {
     rows.push({
-      name: t("effective_charge"),
+      name: "qe",
       value: data.effective_charge,
       format: "0.0000",
-      note: "Q = charge_initial + Σ(i × αᵢ)"
+      note: "carga efetiva"
     });
   }
 

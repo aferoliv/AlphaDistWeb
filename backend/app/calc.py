@@ -115,8 +115,13 @@ def calculate_single_ph(system: dict[str, Any], ph: float) -> dict[str, Any]:
     for i in range(1, len(alpha_fractions)):
         effective_charge += i * alpha_fractions[i]
 
+    # Water concentration (approximate, in mol/L)
+    # At 25°C in aqueous solution
+    water_concentration = 55.5
+
     return {
         "ph": ph,
         "alpha_fractions": alpha_fractions,
         "effective_charge": effective_charge,
+        "water_concentration": water_concentration,
     }
