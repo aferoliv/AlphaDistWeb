@@ -26,6 +26,8 @@ class AlphaRequest(BaseModel):
 class SinglePhRequest(BaseModel):
     system_id: str
     ph: float
+    concentration: float = 0.0001
+    pkw: float = 14.0
     lang: str = "pt"
 
 @app.get("/api/categories")
@@ -66,7 +68,12 @@ def api_calc_single_ph(req: SinglePhRequest):
     if not s:
         raise HTTPException(404, "system not found")
 
-    result = calculate_single_ph(system=s, ph=req.ph)
+    result = calculate_single_ph(
+        system=s,
+        ph=req.ph,
+        concentration=req.concentration,
+        pkw=req.pkw,
+    )
     return result
 
 @app.get("/api/structure/{system_id}", response_class=PlainTextResponse)

@@ -14,6 +14,8 @@ const DEFAULT_AXES = {
   fracMax: 1,
 };
 
+const systemLibrary = window.AlphaDistSystemLibrary;
+
 const el = (id) => document.getElementById(id);
 
 async function loadI18n(lang){
@@ -39,6 +41,7 @@ function applyTexts(){
   el("fracMaxLabel").textContent = t("alpha_max");
   el("singlePhLabel").textContent = t("single_ph_label");
   el("concentrationLabel").textContent = t("concentration_label");
+  el("pkwLabel").textContent = t("pkw_label");
 
   el("thName").textContent = t("th_name");
   el("thValue").textContent = t("th_value");
@@ -256,10 +259,13 @@ async function loadStructure(systemId){
 async function loadSystemSummary(systemId){
   const res = await fetch(`${API_BASE}/api/system/${encodeURIComponent(systemId)}`);
   if(!res.ok){
+    systemLibrary.syncSelectedSystem(systemId, { charge: null, pka_values: [] }, "");
     renderSummaryTable({ charge: "", pka_values: [] });
     return;
   }
   const system = await res.json();
+  const systemLabel = el("systemSelect").selectedOptions[0]?.textContent ?? "";
+  systemLibrary.syncSelectedSystem(systemId, system, systemLabel);
   renderSummaryTable(system);
 }
 
@@ -296,6 +302,8 @@ async function run(){
 async function calculateSinglePh(){
   const systemId = el("systemSelect").value;
   const phValue = Number(el("singlePhInput").value);
+  const concentrationValue = Number(el("concentrationInput").value);
+  const pkwValue = Number(el("pkwInput").value);
 
   if (!systemId) {
     renderTable([]);
@@ -307,6 +315,16 @@ async function calculateSinglePh(){
     return;
   }
 
+  if (!Number.isFinite(concentrationValue)) {
+    renderTable([]);
+    return;
+  }
+
+  if (!Number.isFinite(pkwValue)) {
+    renderTable([]);
+    return;
+  }
+
   try {
     const res = await fetch(`${API_BASE}/api/calc/single-ph`, {
       method: "POST",
@@ -314,6 +332,8 @@ async function calculateSinglePh(){
       body: JSON.stringify({
         system_id: systemId,
         ph: phValue,
+        concentration: concentrationValue,
+        pkw: pkwValue,
         lang: currentLang
       })
     });
@@ -331,7 +351,7 @@ async function calculateSinglePh(){
 }
 
 function renderSinglePhResultsAsTable(data) {
-  const rows = [];
+  const rows = systemLibrary.buildBaseVariableRows();
 
   // Add alpha fractions
   if (data.alpha_fractions && data.alpha_fractions.length > 0) {
@@ -358,22 +378,39 @@ function renderSinglePhResultsAsTable(data) {
   }
 
   // Add water concentration (Wat)
-  if (data.water_concentration !== undefined && data.water_concentration !== null) {
+  if (data.wat !== undefined && data.wat !== null) {
     rows.push({
       name: "Wat",
-      value: data.water_concentration,
+      value: data.wat,
       format: "0.0000",
       note: "mol/L"
     });
   }
 
-  // Add effective charge (qe)
-  if (data.effective_charge !== undefined && data.effective_charge !== null) {
+  if (data.qef !== undefined && data.qef !== null) {
     rows.push({
-      name: "qe",
-      value: data.effective_charge,
+      name: "qef",
+      value: data.qef,
       format: "0.0000",
       note: "carga efetiva"
+    });
+  }
+
+  if (data.tau !== undefined && data.tau !== null) {
+    rows.push({
+      name: "tau",
+      value: data.tau,
+      format: "0.0000",
+      note: "momento central de carga"
+    });
+  }
+
+  if (data.qquad !== undefined && data.qquad !== null) {
+    rows.push({
+      name: "qquad",
+      value: data.qquad,
+      format: "0.0000",
+      note: "segundo momento de carga"
     });
   }
 
@@ -406,6 +443,10 @@ el("systemSelect").addEventListener("change", run);
 el("applyAxisBtn").addEventListener("click", run);
 el("singlePhInput").addEventListener("input", scheduleSinglePhCalculation);
 el("singlePhInput").addEventListener("change", calculateSinglePh);
+el("concentrationInput").addEventListener("input", scheduleSinglePhCalculation);
+el("concentrationInput").addEventListener("change", calculateSinglePh);
+el("pkwInput").addEventListener("input", scheduleSinglePhCalculation);
+el("pkwInput").addEventListener("change", calculateSinglePh);
 el("singlePhInput").addEventListener("keypress", (e) => {
   if (e.key === "Enter") {
     if (singlePhDebounceTimer) {

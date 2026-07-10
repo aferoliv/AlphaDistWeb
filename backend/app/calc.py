@@ -3,6 +3,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from system_functions import alpha, build_system_function_values
+
 
 def _to_subscript(value: int) -> str:
     table = str.maketrans("0123456789-", "₀₁₂₃₄₅₆₇₈₉₋")
@@ -10,18 +12,7 @@ def _to_subscript(value: int) -> str:
 
 
 def _alpha_terms(pka_values: list[float], ph: float) -> list[float]:
-    terms = [1.0]
-    cumulative = 0.0
-
-    for index, pka in enumerate(pka_values, start=1):
-        cumulative += pka
-        terms.append(math.pow(10.0, index * ph - cumulative))
-
-    total = sum(terms)
-    if total == 0:
-        return [0.0 for _ in terms]
-
-    return [term / total for term in terms]
+    return alpha(pka_values, ph)
 
 
 def alpha_datasets_for_system(
@@ -100,13 +91,20 @@ def alpha_datasets_for_system(
     return datasets, table_rows
 
 
-def calculate_single_ph(system: dict[str, Any], ph: float) -> dict[str, Any]:
+def calculate_single_ph(
+    system: dict[str, Any],
+    ph: float,
+    concentration: float,
+    pkw: float = 14.0,
+) -> dict[str, Any]:
     """Calculate alpha fractions and effective charge for a specific pH."""
-    pka_values = sorted(float(value) for value in system.get("pka_values", []))
-    charge = int(system.get("charge", 0))
-
-    # Calculate alpha fractions at this pH
-    alpha_fractions = _alpha_terms(pka_values, ph)
+    function_values = build_system_function_values(
+        system=system,
+        ph=ph,
+        concentration=concentration,
+        pkw=pkw,
+    )
+    alpha_fractions = function_values["alpha"]
 
     # Calculate log of alpha fractions
     log_alpha_fractions = []
@@ -116,21 +114,16 @@ def calculate_single_ph(system: dict[str, Any], ph: float) -> dict[str, Any]:
         else:
             log_alpha_fractions.append(float('-inf'))  # or None, depending on preference
 
-    # Calculate effective charge
-    # Each state i has charge = initial_charge + i
-    # Q_eff = Σ(charge_i × α_i) = Σ((initial_charge + i) × α_i)
-    effective_charge = charge  # Start with initial charge (state 0)
-    for i in range(1, len(alpha_fractions)):
-        effective_charge += i * alpha_fractions[i]
-
-    # Water concentration (approximate, in mol/L)
-    # At 25°C in aqueous solution
-    water_concentration = 55.5
-
     return {
         "ph": ph,
         "alpha_fractions": alpha_fractions,
         "log_alpha_fractions": log_alpha_fractions,
-        "effective_charge": effective_charge,
-        "water_concentration": water_concentration,
+        "effective_charge": function_values["qef"],
+        "water_concentration": function_values["wat"],
+        "qef": function_values["qef"],
+        "tau": function_values["tau"],
+        "qquad": function_values["qquad"],
+        "wat": function_values["wat"],
+        "concentration": function_values["concentration"],
+        "pkw": function_values["pkw"],
     }

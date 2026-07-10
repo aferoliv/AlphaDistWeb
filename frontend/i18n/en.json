@@ -22,6 +22,7 @@
   "single_ph_title": "Calculate at specific pH",
   "single_ph_label": "pH:",
   "concentration_label": "Concentration /(mol/L):",
+  "pkw_label": "pKw:",
   "single_ph_button": "Calculate",
   "alpha_fraction": "Alpha fraction",
   "effective_charge": "Effective charge",
