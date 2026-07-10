@@ -124,6 +124,10 @@ body::before{
   gap:14px;
 }
 
+.block-controls .select-stack{
+  max-width:260px;
+}
+
 .header-structure{
   border:1px solid rgba(255,255,255,.08);
   border-radius:18px;
@@ -146,7 +150,9 @@ body::before{
 }
 
 .summary-wrap-vertical{
-  margin-top:8px;
+  margin-top:0;
+  max-height:none;
+  overflow:auto;
 }
 
 .summary-subtitle{
@@ -177,14 +183,30 @@ body::before{
   color:var(--text);
 }
 
+.summary-table-inline td{
+  min-width:86px;
+  text-align:center;
+  padding:8px 6px;
+}
+
+.summary-table-inline .summary-label,
+.summary-table-inline .summary-value{
+  text-align:center;
+}
+
 .block{
   min-height:320px;
   padding:16px 14px 14px;
 }
 
 .block-controls{
-  grid-column: span 1;
-  min-height:420px;
+  grid-column: span 2;
+  min-height:170px;
+}
+
+.block-pka-summary{
+  grid-column: span 4;
+  min-height:170px;
 }
 
 .block-variables{
@@ -195,6 +217,16 @@ body::before{
 .block-chart{
   grid-column: span 4;
   min-height:420px;
+}
+
+.block-qefchart{
+  grid-column: 3 / span 2;
+  min-height:320px;
+}
+
+.block-tauchart{
+  grid-column: 5 / span 2;
+  min-height:320px;
 }
 
 .block-structure,
@@ -260,34 +292,69 @@ body::before{
   padding:4px 2px 0;
 }
 
+.chart-shell-primary{
+  height:340px;
+}
+
+.chart-shell-secondary{
+  height:190px;
+  margin-top:6px;
+}
+
 .axis-controls{
   margin-top:12px;
   display:grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap:10px;
+  grid-template-columns: repeat(5, max-content);
+  gap:8px;
+  justify-content:start;
   align-items:end;
+}
+
+.mini-axis-controls{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns: repeat(4, max-content);
+  gap:8px;
+  justify-content:start;
+  align-items:end;
+}
+
+.mini-axis-controls .axis-field{
+  gap:4px;
+}
+
+.mini-axis-controls .axis-field label{
+  font-size:.76rem;
+}
+
+.mini-axis-controls .axis-input{
+  min-height:34px;
+  padding:6px 8px;
+  font-size:.88rem;
 }
 
 .axis-field{
   display:grid;
-  gap:6px;
+  gap:4px;
+  justify-items:start;
 }
 
 .axis-field label{
   color:var(--muted);
-  font-size:.82rem;
+  font-size:.76rem;
   font-weight:600;
 }
 
 .axis-input{
   width:100%;
+  max-width:110px;
   background:#152030;
   border:1px solid rgba(102,168,194,.22);
   color:var(--text);
   border-radius:10px;
-  padding:8px 10px;
-  min-height:40px;
-  font-size:.95rem;
+  padding:6px 8px;
+  min-height:34px;
+  font-size:.88rem;
 }
 
 .chart-shell canvas{
@@ -351,6 +418,7 @@ th{
   }
 
   .block-controls,
+  .block-pka-summary,
   .block-variables,
   .block-structure,
   .block-summary,
@@ -358,7 +426,14 @@ th{
     grid-column: span 1;
   }
 
-  .block-chart{
+  .block-controls .select-stack{
+    max-width:100%;
+  }
+
+  .block-pka-summary,
+  .block-chart,
+  .block-qefchart,
+  .block-tauchart{
     grid-column: span 2;
   }
 }
@@ -387,8 +462,11 @@ th{
 
   .block,
   .block-controls,
+  .block-pka-summary,
   .block-variables,
   .block-chart,
+  .block-qefchart,
+  .block-tauchart,
   .block-structure,
   .block-summary,
   .block-footerinfo{
@@ -406,7 +484,11 @@ th{
   }
 
   .axis-controls{
-    grid-template-columns:repeat(2, minmax(0, 1fr));
+    grid-template-columns:repeat(2, max-content);
+  }
+
+  .mini-axis-controls{
+    grid-template-columns:repeat(2, max-content);
   }
 }
 

@@ -36,9 +36,12 @@
           <select id="categorySelect" class="control"></select>
           <select id="systemSelect" class="control"></select>
         </div>
-        <div class="summary-subtitle">pKa / carga máxima</div>
+      </section>
+
+      <section class="panel block block-pka-summary">
+        <div class="card-title">pKa / carga máxima</div>
         <div class="summary-wrap summary-wrap-vertical">
-          <table id="summaryTable" class="summary-table">
+          <table id="summaryTable" class="summary-table summary-table-inline">
             <tbody></tbody>
           </table>
         </div>
@@ -79,9 +82,6 @@
 
       <section class="panel block block-chart">
         <div class="card-title" id="chartTitle">Gráfico de distribuição de Espécies</div>
-        <div class="chart-shell">
-          <canvas id="alphaChart" height="140"></canvas>
-        </div>
         <div class="axis-controls" id="axisControls">
           <div class="axis-field">
             <label for="phMinInput" id="phMinLabel">pH mín</label>
@@ -101,7 +101,60 @@
           </div>
           <button id="applyAxisBtn" class="btn">Aplicar eixos</button>
         </div>
+        <div class="chart-shell chart-shell-primary">
+          <canvas id="alphaChart" height="140"></canvas>
+        </div>
         <div class="hint" id="legendHint">Tip: click legend to hide/show a curve.</div>
+      </section>
+
+      <section class="panel block block-qefchart">
+        <div class="card-title" id="qefChartTitle">Gráfico qef vs pH</div>
+        <div class="chart-shell chart-shell-secondary">
+          <canvas id="qefChart" height="120"></canvas>
+        </div>
+        <div class="mini-axis-controls" id="qefAxisControls">
+          <div class="axis-field">
+            <label for="qefPhMinInput" id="qefPhMinLabel">pH mín</label>
+            <input id="qefPhMinInput" class="axis-input" type="number" step="0.1" />
+          </div>
+          <div class="axis-field">
+            <label for="qefPhMaxInput" id="qefPhMaxLabel">pH máx</label>
+            <input id="qefPhMaxInput" class="axis-input" type="number" step="0.1" />
+          </div>
+          <div class="axis-field">
+            <label for="qefMinInput" id="qefMinLabel">qef mín</label>
+            <input id="qefMinInput" class="axis-input" type="number" step="0.01" />
+          </div>
+          <div class="axis-field">
+            <label for="qefMaxInput" id="qefMaxLabel">qef máx</label>
+            <input id="qefMaxInput" class="axis-input" type="number" step="0.01" />
+          </div>
+        </div>
+      </section>
+
+      <section class="panel block block-tauchart">
+        <div class="card-title" id="tauChartTitle">Gráfico tau vs pH</div>
+        <div class="chart-shell chart-shell-secondary">
+          <canvas id="tauChart" height="120"></canvas>
+        </div>
+        <div class="mini-axis-controls" id="tauAxisControls">
+          <div class="axis-field">
+            <label for="tauPhMinInput" id="tauPhMinLabel">pH mín</label>
+            <input id="tauPhMinInput" class="axis-input" type="number" step="0.1" />
+          </div>
+          <div class="axis-field">
+            <label for="tauPhMaxInput" id="tauPhMaxLabel">pH máx</label>
+            <input id="tauPhMaxInput" class="axis-input" type="number" step="0.1" />
+          </div>
+          <div class="axis-field">
+            <label for="tauMinInput" id="tauMinLabel">tau mín</label>
+            <input id="tauMinInput" class="axis-input" type="number" step="0.01" />
+          </div>
+          <div class="axis-field">
+            <label for="tauMaxInput" id="tauMaxLabel">tau máx</label>
+            <input id="tauMaxInput" class="axis-input" type="number" step="0.01" />
+          </div>
+        </div>
       </section>
 
       <section class="panel block block-structure">
