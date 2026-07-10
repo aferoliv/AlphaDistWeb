@@ -6,6 +6,7 @@
   <title>AlphaDist Web</title>
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 
 <body>
@@ -36,6 +37,12 @@
           <select id="categorySelect" class="control"></select>
           <select id="systemSelect" class="control"></select>
         </div>
+      </section>
+
+      <section class="panel block block-structure">
+        <div class="card-title" id="structureTitle">Structure</div>
+        <div id="structureBox" class="structure"></div>
+        <div class="hint" id="structureHint">Loaded from SMILES on server.</div>
       </section>
 
       <section class="panel block block-pka-summary">
@@ -157,21 +164,22 @@
         </div>
       </section>
 
-      <section class="panel block block-structure">
-        <div class="card-title" id="structureTitle">Structure</div>
-        <div id="structureBox" class="structure"></div>
-        <div class="hint" id="structureHint">Loaded from SMILES on server.</div>
-      </section>
-
-      <section class="panel block block-summary">
-        <div class="card-title">Resumo estrutural</div>
-        <div id="headerStructureBox" class="header-structure"></div>
-      </section>
-
       <section class="panel block block-footerinfo">
         <div class="card-title">Informação</div>
         <div class="footer-card-copy">Backend-driven calculations (Python + SQL via Podman).</div>
         <a class="footer-mail footer-mail-inline" href="mailto:analise.quimica@ufv.br">analise.quimica@ufv.br</a>
+      </section>
+
+      <section class="panel block block-export">
+        <div class="card-title" id="exportTitle">Exportar dados (.xlsx)</div>
+        <div class="export-controls">
+          <div class="axis-field">
+            <label for="exportFileNameInput" id="exportFileNameLabel">Nome do arquivo</label>
+            <input id="exportFileNameInput" class="axis-input" type="text" value="alphadist_export" />
+          </div>
+          <button id="exportXlsxBtn" class="btn">Exportar XLSX</button>
+        </div>
+        <div class="hint" id="exportHint">Ao exportar, voce escolhe local e nome final do arquivo.</div>
       </section>
     </main>
 

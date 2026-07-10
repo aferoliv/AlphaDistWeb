@@ -10,6 +10,7 @@ let tauChart = null;
 let latestAlphaDatasets = [];
 let latestAxes = null;
 let singlePhDebounceTimer = null;
+let structureRenderStatus = { mode: "unknown", reason: "" };
 
 const DEFAULT_AXES = {
   phMin: 1,
@@ -39,7 +40,6 @@ function applyTexts(){
   el("qefChartTitle").textContent = t("qef_chart_title");
   el("tauChartTitle").textContent = t("tau_chart_title");
   el("legendHint").textContent = t("legend_hint");
-  el("structureHint").textContent = t("structure_hint");
   el("footerText").textContent = t("footer_text");
   el("phMinLabel").textContent = t("ph_min");
   el("phMaxLabel").textContent = t("ph_max");
@@ -56,6 +56,10 @@ function applyTexts(){
   el("qefPhMaxLabel").textContent = t("ph_max");
   el("tauPhMinLabel").textContent = t("ph_min");
   el("tauPhMaxLabel").textContent = t("ph_max");
+  el("exportTitle").textContent = t("export_title");
+  el("exportFileNameLabel").textContent = t("export_filename");
+  el("exportXlsxBtn").textContent = t("export_button");
+  el("exportHint").textContent = t("export_hint");
 
   el("thName").textContent = t("th_name");
   el("thValue").textContent = t("th_value");
@@ -67,6 +71,72 @@ function applyTexts(){
   const sysSel = el("systemSelect");
   if(sysSel.options.length === 1 && sysSel.options[0].value === "")
     sysSel.options[0].textContent = t("system_placeholder");
+
+  updateStructureHint();
+}
+
+function detectStructureStatus(svgText){
+  const fallbackReasons = [
+    "RDKit nao instalado no backend",
+    "SMILES invalido",
+    "Falha ao renderizar estrutura",
+    "SMILES vazio",
+    "RDKit indisponivel",
+  ];
+
+  const matchedReason = fallbackReasons.find((reason) => svgText.includes(reason));
+  if (matchedReason) {
+    return { mode: "fallback", reason: matchedReason };
+  }
+
+  return { mode: "rdkit", reason: "" };
+}
+
+function mapFallbackReason(reason){
+  switch (reason) {
+    case "RDKit nao instalado no backend":
+      return t("structure_reason_rdkit_missing");
+    case "SMILES invalido":
+      return t("structure_reason_smiles_invalid");
+    case "Falha ao renderizar estrutura":
+      return t("structure_reason_render_failed");
+    case "SMILES vazio":
+      return t("structure_reason_smiles_empty");
+    case "RDKit indisponivel":
+      return t("structure_reason_rdkit_unavailable");
+    default:
+      return reason || "";
+  }
+}
+
+function updateStructureHint(){
+  const hintEl = el("structureHint");
+  if (!hintEl) return;
+
+  hintEl.classList.remove("hint-success", "hint-warning");
+
+  if (structureRenderStatus.mode === "rdkit") {
+    hintEl.textContent = t("structure_status_rdkit");
+    hintEl.classList.add("hint-success");
+    return;
+  }
+
+  if (structureRenderStatus.mode === "fallback") {
+    const reason = mapFallbackReason(structureRenderStatus.reason);
+    hintEl.textContent = reason
+      ? `${t("structure_status_fallback")}: ${reason}`
+      : t("structure_status_fallback");
+    hintEl.classList.add("hint-warning");
+    return;
+  }
+
+  if (structureRenderStatus.mode === "unavailable") {
+    hintEl.textContent = t("structure_status_unavailable");
+    hintEl.classList.add("hint-warning");
+    return;
+  }
+
+  hintEl.textContent = t("structure_hint");
 }
 
 async function loadCategories(){
@@ -514,12 +584,14 @@ async function loadStructure(systemId){
   const res = await fetch(`${API_BASE}/api/structure/${encodeURIComponent(systemId)}`);
   if(!res.ok){
     el("structureBox").innerHTML = `<span style="color:#9ca3af">${t("no_structure")}</span>`;
-    el("headerStructureBox").innerHTML = `<span style="color:#9ca3af">${t("no_structure")}</span>`;
+    structureRenderStatus = { mode: "unavailable", reason: "" };
+    updateStructureHint();
     return;
   }
   const svgText = await res.text();
   el("structureBox").innerHTML = svgText;
-  el("headerStructureBox").innerHTML = svgText;
+  structureRenderStatus = detectStructureStatus(svgText);
+  updateStructureHint();
 }
 
 async function loadSystemSummary(systemId){
@@ -702,6 +774,123 @@ function _to_subscript(value) {
   }).join("");
 }
 
+function _sanitizeFileName(rawName) {
+  const cleaned = (rawName || "").trim().replace(/[\\/:*?"<>|]/g, "_");
+  if (!cleaned) return "alphadist_export.xlsx";
+  return cleaned.toLowerCase().endsWith(".xlsx") ? cleaned : `${cleaned}.xlsx`;
+}
+
+async function exportCurrentDataToXlsx() {
+  const systemId = el("systemSelect").value;
+  if (!systemId) {
+    return;
+  }
+
+  if (!Array.isArray(latestAlphaDatasets) || latestAlphaDatasets.length === 0) {
+    return;
+  }
+
+  const categorySelect = el("categorySelect");
+  const categoryLabel = categorySelect.selectedOptions[0]?.textContent ?? "";
+  const fileName = _sanitizeFileName(el("exportFileNameInput").value);
+  const concentration = Number(el("concentrationInput").value);
+  const pkw = Number(el("pkwInput").value);
+  const safeConcentration = Number.isFinite(concentration) ? concentration : 0;
+  const safePkw = Number.isFinite(pkw) ? pkw : 14;
+
+  const systemRes = await fetch(`${API_BASE}/api/system/${encodeURIComponent(systemId)}`);
+  if (!systemRes.ok) {
+    return;
+  }
+  const system = await systemRes.json();
+
+  const maxCharge = Number(system.charge ?? 0);
+  const pkaValues = Array.isArray(system.pka_values) ? system.pka_values : [];
+  const speciesCount = latestAlphaDatasets.length;
+  const alphaHeaders = Array.from({ length: speciesCount }, (_, i) => `alpha_${i}`);
+  const logAlphaHeaders = Array.from({ length: speciesCount }, (_, i) => `log_alpha_${i}`);
+
+  const sheetRows = [
+    ["Nome do composto", system.label ?? ""],
+    ["Categoria", categoryLabel],
+    ["SMILES", system.smiles ?? ""],
+    ["pKas", pkaValues.join("; ")],
+    ["Carga maxima", maxCharge],
+  ];
+
+  while (sheetRows.length < 9) {
+    sheetRows.push([]);
+  }
+
+  sheetRows.push([
+    "pH",
+    ...alphaHeaders,
+    "qef",
+    ...logAlphaHeaders,
+    "tau",
+    "qquad",
+  ]);
+
+  const firstSeries = latestAlphaDatasets[0]?.data ?? [];
+  for (let pointIndex = 0; pointIndex < firstSeries.length; pointIndex += 1) {
+    const ph = Number(firstSeries[pointIndex]?.x ?? 0);
+    const alphas = latestAlphaDatasets.map((series) => Number(series?.data?.[pointIndex]?.y ?? 0));
+
+    let qef = 0;
+    let qquad = 0;
+    for (let i = 0; i < alphas.length; i += 1) {
+      const charge = maxCharge - i;
+      qef += charge * alphas[i];
+      qquad += (charge ** 2) * alphas[i];
+    }
+
+    const wat = waterAtPh(ph, safePkw);
+    const tau = wat + (qef * safeConcentration);
+    const logAlphas = alphas.map((value) => (value > 0 ? Math.log10(value) : "-inf"));
+
+    sheetRows.push([
+      ph,
+      ...alphas,
+      qef,
+      ...logAlphas,
+      tau,
+      qquad,
+    ]);
+  }
+
+  const worksheet = XLSX.utils.aoa_to_sheet(sheetRows);
+  worksheet["!cols"] = [
+    { wch: 12 },
+    ...Array.from({ length: speciesCount }, () => ({ wch: 12 })),
+    { wch: 12 },
+    ...Array.from({ length: speciesCount }, () => ({ wch: 14 })),
+    { wch: 12 },
+    { wch: 12 },
+  ];
+
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "AlphaDist_Data");
+
+  if (window.showSaveFilePicker) {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: fileName,
+      types: [
+        {
+          description: "Excel Workbook",
+          accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] },
+        },
+      ],
+    });
+    const writable = await handle.createWritable();
+    const data = XLSX.write(workbook, { type: "array", bookType: "xlsx" });
+    await writable.write(data);
+    await writable.close();
+    return;
+  }
+
+  XLSX.writeFile(workbook, fileName);
+}
+
 function scheduleSinglePhCalculation() {
   if (singlePhDebounceTimer) {
     clearTimeout(singlePhDebounceTimer);
@@ -740,6 +929,9 @@ el("qefPhMinInput").addEventListener("change", renderDerivedCharts);
 el("qefPhMaxInput").addEventListener("change", renderDerivedCharts);
 el("tauPhMinInput").addEventListener("change", renderDerivedCharts);
 el("tauPhMaxInput").addEventListener("change", renderDerivedCharts);
+el("exportXlsxBtn").addEventListener("click", () => {
+  exportCurrentDataToXlsx();
+});
 el("singlePhInput").addEventListener("keypress", (e) => {
   if (e.key === "Enter") {
     if (singlePhDebounceTimer) {
