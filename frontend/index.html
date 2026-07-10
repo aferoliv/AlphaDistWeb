@@ -12,20 +12,13 @@
 <body>
   <div class="page-frame">
     <header class="panel header-panel header-bar">
-      <div class="header-lang-wrap">
-        <select id="langSelect" class="control header-lang-control" aria-label="Idioma">
-          <option value="pt">PT</option>
-          <option value="en">EN</option>
-        </select>
-      </div>
-
       <div class="header-logos">
         <div class="logo-card logo-left">
-          <img class="logo-image" src="/assets/Logo UFV.png" alt="Logo UFV" />
+          <img class="logo-image" src="assets/Logo%20UFV.png" alt="Logo UFV" />
         </div>
-        <div class="header-title">AlphaDist Web</div>
+        <div class="header-title">AlphaDist Web 3.0</div>
         <div class="logo-card logo-right">
-            <img class="logo-image" src="/assets/Logo nova colorida.png" alt="Logo LAQUA" />
+          <img class="logo-image" src="assets/Logo%20nova%20colorida.png" alt="Logo LAQUA" />
         </div>
       </div>
     </header>
@@ -45,14 +38,24 @@
         <div class="hint" id="structureHint">Loaded from SMILES on server.</div>
       </section>
 
-      <section class="panel block block-pka-summary">
-        <div class="card-title">pKa / carga máxima</div>
-        <div class="summary-wrap summary-wrap-vertical">
-          <table id="summaryTable" class="summary-table summary-table-inline">
-            <tbody></tbody>
-          </table>
-        </div>
-      </section>
+      <div class="top-row-right">
+        <section class="panel block block-pka-summary">
+          <div class="summary-wrap summary-wrap-vertical">
+            <table id="summaryTable" class="summary-table summary-table-inline">
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="block-lang">
+          <div class="header-lang-wrap">
+            <select id="langSelect" class="control header-lang-control" aria-label="Idioma">
+              <option value="pt">PT</option>
+              <option value="en">EN</option>
+            </select>
+          </div>
+        </section>
+      </div>
 
       <section class="panel block block-variables">
         <div class="card-title" id="tableTitle">Variáveis</div>
