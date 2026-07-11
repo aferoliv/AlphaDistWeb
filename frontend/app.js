@@ -4,12 +4,17 @@ const API_BASE = (location.hostname === "localhost" || location.hostname === "12
 
 let i18n = {};
 let currentLang = "pt";
+const DEFAULT_PKW = 14;
 let chart = null;
 let qefChart = null;
 let tauChart = null;
+let betaChart = null;
+let logAlphaChart = null;
 let latestAlphaDatasets = [];
 let latestAxes = null;
 let singlePhDebounceTimer = null;
+let axisDebounceTimer = null;
+let alphaDataDebounceTimer = null;
 let structureRenderStatus = { mode: "unknown", reason: "" };
 
 const DEFAULT_AXES = {
@@ -33,12 +38,18 @@ async function loadI18n(lang){
 function t(key){ return i18n[key] ?? key; }
 
 function applyTexts(){
-  el("applyAxisBtn").textContent = t("apply_axes");
+  el("applyAxisBtn").textContent = t("reset_axes");
+  el("qefResetAxisBtn").textContent = t("reset_axes");
+  el("tauResetAxisBtn").textContent = t("reset_axes");
+  el("betaResetAxisBtn").textContent = t("reset_axes");
+  el("logAlphaResetAxisBtn").textContent = t("reset_axes");
   el("chartTitle").textContent = t("chart_title");
   el("tableTitle").textContent = t("table_title");
   el("structureTitle").textContent = t("structure_title");
   el("qefChartTitle").textContent = t("qef_chart_title");
   el("tauChartTitle").textContent = t("tau_chart_title");
+  el("betaChartTitle").textContent = t("beta_chart_title");
+  el("logAlphaChartTitle").textContent = t("log_alpha_chart_title");
   el("legendHint").textContent = t("legend_hint");
   el("footerText").textContent = t("footer_text");
   el("phMinLabel").textContent = t("ph_min");
@@ -52,10 +63,18 @@ function applyTexts(){
   el("qefMaxLabel").textContent = t("qef_max");
   el("tauMinLabel").textContent = t("tau_min");
   el("tauMaxLabel").textContent = t("tau_max");
+  el("betaMinLabel").textContent = t("beta_min");
+  el("betaMaxLabel").textContent = t("beta_max");
+  el("logAlphaMinLabel").textContent = t("log_alpha_min");
+  el("logAlphaMaxLabel").textContent = t("log_alpha_max");
   el("qefPhMinLabel").textContent = t("ph_min");
   el("qefPhMaxLabel").textContent = t("ph_max");
   el("tauPhMinLabel").textContent = t("ph_min");
   el("tauPhMaxLabel").textContent = t("ph_max");
+  el("betaPhMinLabel").textContent = t("ph_min");
+  el("betaPhMaxLabel").textContent = t("ph_max");
+  el("logAlphaPhMinLabel").textContent = t("ph_min");
+  el("logAlphaPhMaxLabel").textContent = t("ph_max");
   el("exportTitle").textContent = t("export_title");
   el("exportFileNameLabel").textContent = t("export_filename");
   el("exportXlsxBtn").textContent = t("export_button");
@@ -253,6 +272,14 @@ function getDerivedAxisSettings(){
       x: getOptionalRange("tauPhMinInput", "tauPhMaxInput"),
       y: getOptionalRange("tauMinInput", "tauMaxInput"),
     },
+    beta: {
+      x: getOptionalRange("betaPhMinInput", "betaPhMaxInput"),
+      y: getOptionalRange("betaMinInput", "betaMaxInput"),
+    },
+    logAlpha: {
+      x: getOptionalRange("logAlphaPhMinInput", "logAlphaPhMaxInput"),
+      y: getOptionalRange("logAlphaMinInput", "logAlphaMaxInput"),
+    },
   };
 }
 
@@ -362,6 +389,72 @@ function buildTauDataset(alphaDatasets, maxCharge, concentration, pkw){
   return qefPoints.map((point) => ({
     x: point.x,
     y: waterAtPh(point.x, pkw) + (point.y * concentration),
+  }));
+}
+
+function buildBetaDatasets(alphaDatasets, pkw){
+  if (!Array.isArray(alphaDatasets) || alphaDatasets.length === 0) {
+    return { system: [], wat: [], total: [] };
+  }
+
+  const firstSeries = alphaDatasets[0]?.data;
+  if (!Array.isArray(firstSeries) || firstSeries.length === 0) {
+    return { system: [], wat: [], total: [] };
+  }
+
+  const ln10 = Math.log(10);
+  const betaSystemPoints = [];
+  const betaWatPoints = [];
+  const betaTotalPoints = [];
+
+  for (let pointIndex = 0; pointIndex < firstSeries.length; pointIndex += 1) {
+    const ph = Number(firstSeries[pointIndex]?.x ?? 0);
+    const fractions = alphaDatasets.map((series) => Number(series?.data?.[pointIndex]?.y ?? 0));
+
+    const nbar = fractions.reduce((acc, fraction, k) => acc + (k * fraction), 0);
+    const variance = fractions.reduce((acc, fraction, k) => {
+      const delta = k - nbar;
+      return acc + (fraction * delta * delta);
+    }, 0);
+
+    const betaSystem = ln10 * variance;
+    const hPlus = Math.pow(10, -ph);
+    const ohMinus = Math.pow(10, ph - pkw);
+    const betaWat = Math.log(10) * (hPlus + ohMinus);
+    const betaTotal = betaSystem + betaWat;
+
+    betaSystemPoints.push({ x: ph, y: betaSystem });
+    betaWatPoints.push({ x: ph, y: betaWat });
+    betaTotalPoints.push({ x: ph, y: betaTotal });
+  }
+
+  return {
+    system: betaSystemPoints,
+    wat: betaWatPoints,
+    total: betaTotalPoints,
+  };
+}
+
+function buildLogAlphaDatasets(alphaDatasets){
+  if (!Array.isArray(alphaDatasets) || alphaDatasets.length === 0) {
+    return [];
+  }
+
+  return alphaDatasets.map((dataset) => ({
+    label: `log ${dataset.label}`,
+    data: (dataset.data ?? []).map((point) => {
+      const y = Number(point?.y ?? 0);
+      return {
+        x: Number(point?.x ?? 0),
+        y: y > 0 ? Math.log10(y) : null,
+      };
+    }),
+    borderColor: dataset.borderColor,
+    backgroundColor: dataset.backgroundColor,
+    fill: false,
+    tension: 0.2,
+    parsing: false,
+    spanGaps: true,
   }));
 }
 
@@ -509,15 +602,182 @@ function buildTauChart(alphaDatasets, axes, maxCharge, concentration, pkw, tauAx
   });
 }
 
+function buildBetaChart(alphaDatasets, axes, pkw, betaAxes){
+  const oldCanvas = el("betaChart");
+  const container = oldCanvas.parentElement;
+
+  if(window.betaChart) {
+    try {
+      window.betaChart.destroy();
+    } catch(e) {}
+  }
+
+  oldCanvas.remove();
+  const newCanvas = document.createElement("canvas");
+  newCanvas.id = "betaChart";
+  newCanvas.style.maxHeight = "260px";
+  container.appendChild(newCanvas);
+
+  const beta = buildBetaDatasets(alphaDatasets, pkw);
+  const ctx = newCanvas.getContext("2d");
+
+  window.betaChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      datasets: [
+        {
+          label: "β_total",
+          data: beta.total,
+          borderColor: "#22c55e",
+          backgroundColor: "#22c55e",
+          fill: false,
+          tension: 0.2,
+          parsing: false,
+          borderWidth: 3,
+        },
+        {
+          label: "β_sistema",
+          data: beta.system,
+          borderColor: "#eab308",
+          backgroundColor: "#eab308",
+          fill: false,
+          tension: 0.2,
+          parsing: false,
+          borderWidth: 2,
+        },
+        {
+          label: "β_wat",
+          data: beta.wat,
+          borderColor: "#ef4444",
+          backgroundColor: "#ef4444",
+          fill: false,
+          tension: 0.2,
+          parsing: false,
+          borderWidth: 2,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "nearest", intersect: false },
+      plugins: {
+        legend: { display: true },
+        tooltip: {
+          enabled: true,
+          callbacks: {
+            title: (items) => {
+              if (!items || items.length === 0) return "";
+              return `pH = ${Number(items[0].parsed.x).toFixed(2)}`;
+            },
+            label: (context) => `${context.dataset.label} = ${Number(context.parsed.y).toFixed(4)}`,
+          }
+        }
+      },
+      scales: {
+        x: {
+          type: "linear",
+          min: betaAxes.x.min ?? axes.phMin,
+          max: betaAxes.x.max ?? axes.phMax,
+          title: { display: true, text: "pH", color: "#e3edf6" },
+          border: { color: "rgba(173, 204, 224, 0.75)" },
+          grid: { color: "rgba(154, 190, 214, 0.20)" },
+          ticks: { color: "#d8e6f2" }
+        },
+        y: {
+          title: { display: true, text: "beta", color: "#e3edf6" },
+          border: { color: "rgba(173, 204, 224, 0.75)" },
+          grid: { color: "rgba(154, 190, 214, 0.20)" },
+          ticks: { color: "#d8e6f2" },
+          min: betaAxes.y.min,
+          max: betaAxes.y.max,
+        }
+      }
+    }
+  });
+}
+
+function buildLogAlphaChart(alphaDatasets, axes, logAlphaAxes){
+  const oldCanvas = el("logAlphaChart");
+  const container = oldCanvas.parentElement;
+
+  if(window.logAlphaChart) {
+    try {
+      window.logAlphaChart.destroy();
+    } catch(e) {}
+  }
+
+  oldCanvas.remove();
+  const newCanvas = document.createElement("canvas");
+  newCanvas.id = "logAlphaChart";
+  newCanvas.style.maxHeight = "260px";
+  container.appendChild(newCanvas);
+
+  const logDatasets = buildLogAlphaDatasets(alphaDatasets);
+  const ctx = newCanvas.getContext("2d");
+
+  window.logAlphaChart = new Chart(ctx, {
+    type: "line",
+    data: { datasets: logDatasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "nearest", intersect: false },
+      plugins: {
+        legend: { display: true },
+        tooltip: {
+          enabled: true,
+          callbacks: {
+            title: (items) => {
+              if (!items || items.length === 0) return "";
+              return `pH = ${Number(items[0].parsed.x).toFixed(2)}`;
+            },
+            label: (context) => {
+              if (context.parsed.y === null || context.parsed.y === undefined) {
+                return `${context.dataset.label} = -∞`;
+              }
+              return `${context.dataset.label} = ${Number(context.parsed.y).toFixed(4)}`;
+            },
+          }
+        }
+      },
+      scales: {
+        x: {
+          type: "linear",
+          min: logAlphaAxes.x.min ?? axes.phMin,
+          max: logAlphaAxes.x.max ?? axes.phMax,
+          title: { display: true, text: "pH", color: "#e3edf6" },
+          border: { color: "rgba(173, 204, 224, 0.75)" },
+          grid: { color: "rgba(154, 190, 214, 0.20)" },
+          ticks: { color: "#d8e6f2" }
+        },
+        y: {
+          title: { display: true, text: "log α", color: "#e3edf6" },
+          border: { color: "rgba(173, 204, 224, 0.75)" },
+          grid: { color: "rgba(154, 190, 214, 0.20)" },
+          ticks: { color: "#d8e6f2" },
+          min: logAlphaAxes.y.min,
+          max: logAlphaAxes.y.max,
+        }
+      }
+    }
+  });
+}
+
 function renderDerivedCharts(){
   if (!Array.isArray(latestAlphaDatasets) || latestAlphaDatasets.length === 0 || !latestAxes) {
     return;
   }
 
+  const pkw = Number(el("pkwInput").value);
+  const safePkw = Number.isFinite(pkw) ? pkw : DEFAULT_PKW;
+  const derivedAxes = getDerivedAxisSettings();
+
+  buildBetaChart(latestAlphaDatasets, latestAxes, safePkw, derivedAxes.beta);
+  buildLogAlphaChart(latestAlphaDatasets, latestAxes, derivedAxes.logAlpha);
+
   const maxCharge = systemLibrary.getSelectedSystemState().maxCharge ?? 0;
   const concentration = Number(el("concentrationInput").value);
-  const pkw = Number(el("pkwInput").value);
-  const derivedAxes = getDerivedAxisSettings();
 
   if (!Number.isFinite(concentration) || !Number.isFinite(pkw)) {
     return;
@@ -531,10 +791,15 @@ function fmtNumber(v, fmt){
   if(v === null || v === undefined) return "";
   if(typeof v === "string") return v;  // If already a string (like "-∞"), return as-is
   if(fmt === "" || fmt === null || fmt === undefined) return String(v);  // If no format, return raw
+  const n = Number(v);
+  if(!Number.isFinite(n)) return String(v);
   // fmt exemplo: "0.000" => 3 casas
   const m = fmt.match(/0\.(0+)/);
   const d = m ? m[1].length : 3;
-  return Number(v).toFixed(d);
+  if(n !== 0 && Math.abs(n) < 0.01){
+    return n.toExponential(d);
+  }
+  return n.toFixed(d);
 }
 
 function renderSummaryTable(system){
@@ -563,8 +828,8 @@ function renderSummaryTable(system){
   tbody.appendChild(valueRow);
 }
 
-function renderTable(rows){
-  const tbody = el("varsTable").querySelector("tbody");
+function renderTable(rows, tableId = "varsTable"){
+  const tbody = el(tableId).querySelector("tbody");
   tbody.innerHTML = "";
 
   rows.forEach(r => {
@@ -577,6 +842,45 @@ function renderTable(rows){
     `;
     tbody.appendChild(tr);
   });
+}
+
+function renderVariablePanels(rows){
+  const auxiliaryKeys = new Set(["qef", "tau", "wat", "qquad", "qwat", "beta", "beta_wat", "beta_total"]);
+  const auxLabelByKey = {
+    qef: "qef",
+    tau: "tau",
+    wat: "Wat",
+    qquad: "qquad",
+    qwat: "qwat",
+    beta: "beta",
+    beta_wat: "beta_wat",
+    beta_total: "beta_total",
+  };
+
+  const primaryRows = [];
+  const auxRowsByKey = new Map();
+
+  rows.forEach((row) => {
+    const key = String(row?.name ?? "").trim().toLowerCase();
+    if (auxiliaryKeys.has(key)) {
+      auxRowsByKey.set(key, row);
+      return;
+    }
+    primaryRows.push(row);
+  });
+
+  const orderedAuxRows = ["wat", "qef", "qquad", "qwat", "tau", "beta", "beta_wat", "beta_total"].map((key) => {
+    const found = auxRowsByKey.get(key);
+    if (found) return found;
+    return {
+      name: auxLabelByKey[key],
+      value: "",
+      format: "",
+    };
+  });
+
+  renderTable(primaryRows, "varsTable");
+  renderTable(orderedAuxRows, "varsAuxTable");
 }
 
 async function loadStructure(systemId){
@@ -647,22 +951,22 @@ async function calculateSinglePh(){
   const pkwValue = Number(el("pkwInput").value);
 
   if (!systemId) {
-    renderTable([]);
+    renderVariablePanels([]);
     return;
   }
 
   if (!Number.isFinite(phValue)) {
-    renderTable([]);
+    renderVariablePanels([]);
     return;
   }
 
   if (!Number.isFinite(concentrationValue)) {
-    renderTable([]);
+    renderVariablePanels([]);
     return;
   }
 
   if (!Number.isFinite(pkwValue)) {
-    renderTable([]);
+    renderVariablePanels([]);
     return;
   }
 
@@ -682,14 +986,14 @@ async function calculateSinglePh(){
     });
 
     if (!res.ok) {
-      renderTable([]);
+      renderVariablePanels([]);
       return;
     }
 
     const payload = await res.json();
     renderSinglePhResultsAsTable(payload);
   } catch (err) {
-    renderTable([]);
+    renderVariablePanels([]);
   }
 }
 
@@ -739,6 +1043,33 @@ function renderSinglePhResultsAsTable(data) {
     });
   }
 
+  if (data.beta !== undefined && data.beta !== null) {
+    rows.push({
+      name: "beta",
+      value: data.beta,
+      format: "0.0000",
+      note: "d(nbar)/d(pH)"
+    });
+  }
+
+  if (data.beta_wat !== undefined && data.beta_wat !== null) {
+    rows.push({
+      name: "beta_wat",
+      value: data.beta_wat,
+      format: "0.0000",
+      note: "ln(10) * ([H+] + [OH-])"
+    });
+  }
+
+  if (data.beta_total !== undefined && data.beta_total !== null) {
+    rows.push({
+      name: "beta_total",
+      value: data.beta_total,
+      format: "0.0000",
+      note: "beta_sistema + beta_wat"
+    });
+  }
+
   // Add alpha fractions
   if (data.alpha_fractions && data.alpha_fractions.length > 0) {
     data.alpha_fractions.forEach((fraction, index) => {
@@ -763,7 +1094,7 @@ function renderSinglePhResultsAsTable(data) {
     });
   }
 
-  renderTable(rows);
+  renderVariablePanels(rows);
 }
 
 function _to_subscript(value) {
@@ -900,13 +1231,91 @@ function scheduleSinglePhCalculation() {
   }, 300);
 }
 
+function scheduleAxisUpdate() {
+  if (axisDebounceTimer) {
+    clearTimeout(axisDebounceTimer);
+  }
+  axisDebounceTimer = setTimeout(() => {
+    applyAlphaAxes();
+  }, 350);
+}
+
+function scheduleAlphaDataUpdate() {
+  if (alphaDataDebounceTimer) {
+    clearTimeout(alphaDataDebounceTimer);
+  }
+  alphaDataDebounceTimer = setTimeout(() => {
+    run();
+  }, 350);
+}
+
+function applyAlphaAxes() {
+  if (!Array.isArray(latestAlphaDatasets) || latestAlphaDatasets.length === 0) {
+    return;
+  }
+
+  const axes = getAxisSettings();
+  latestAxes = axes;
+  buildChart(latestAlphaDatasets, axes);
+  renderDerivedCharts();
+}
+
+function resetAlphaAxesToDefault() {
+  el("phMinInput").value = DEFAULT_AXES.phMin;
+  el("phMaxInput").value = DEFAULT_AXES.phMax;
+  el("fracMinInput").value = DEFAULT_AXES.fracMin;
+  el("fracMaxInput").value = DEFAULT_AXES.fracMax;
+  applyAlphaAxes();
+}
+
+function clearInputs(ids) {
+  ids.forEach((id) => {
+    const input = el(id);
+    if (input) {
+      input.value = "";
+    }
+  });
+}
+
+function resetQefAxesToDefault() {
+  clearInputs(["qefPhMinInput", "qefPhMaxInput", "qefMinInput", "qefMaxInput"]);
+  renderDerivedCharts();
+}
+
+function resetTauAxesToDefault() {
+  clearInputs(["tauPhMinInput", "tauPhMaxInput", "tauMinInput", "tauMaxInput"]);
+  renderDerivedCharts();
+}
+
+function resetBetaAxesToDefault() {
+  clearInputs(["betaPhMinInput", "betaPhMaxInput", "betaMinInput", "betaMaxInput"]);
+  renderDerivedCharts();
+}
+
+function resetLogAlphaAxesToDefault() {
+  clearInputs(["logAlphaPhMinInput", "logAlphaPhMaxInput", "logAlphaMinInput", "logAlphaMaxInput"]);
+  renderDerivedCharts();
+}
+
 el("langSelect").addEventListener("change", (e) => loadI18n(e.target.value));
 el("categorySelect").addEventListener("change", async (e) => {
   await loadSystems(e.target.value);
   await run();
 });
 el("systemSelect").addEventListener("change", run);
-el("applyAxisBtn").addEventListener("click", run);
+el("applyAxisBtn").addEventListener("click", resetAlphaAxesToDefault);
+el("qefResetAxisBtn").addEventListener("click", resetQefAxesToDefault);
+el("tauResetAxisBtn").addEventListener("click", resetTauAxesToDefault);
+el("betaResetAxisBtn").addEventListener("click", resetBetaAxesToDefault);
+el("logAlphaResetAxisBtn").addEventListener("click", resetLogAlphaAxesToDefault);
+el("phMinInput").addEventListener("input", scheduleAlphaDataUpdate);
+el("phMaxInput").addEventListener("input", scheduleAlphaDataUpdate);
+el("fracMinInput").addEventListener("input", scheduleAxisUpdate);
+el("fracMaxInput").addEventListener("input", scheduleAxisUpdate);
+el("phMinInput").addEventListener("change", run);
+el("phMaxInput").addEventListener("change", run);
+el("fracMinInput").addEventListener("change", applyAlphaAxes);
+el("fracMaxInput").addEventListener("change", applyAlphaAxes);
 el("singlePhInput").addEventListener("input", scheduleSinglePhCalculation);
 el("singlePhInput").addEventListener("change", calculateSinglePh);
 el("concentrationInput").addEventListener("input", scheduleSinglePhCalculation);
@@ -929,6 +1338,22 @@ el("qefPhMinInput").addEventListener("change", renderDerivedCharts);
 el("qefPhMaxInput").addEventListener("change", renderDerivedCharts);
 el("tauPhMinInput").addEventListener("change", renderDerivedCharts);
 el("tauPhMaxInput").addEventListener("change", renderDerivedCharts);
+el("betaMinInput").addEventListener("input", renderDerivedCharts);
+el("betaMaxInput").addEventListener("input", renderDerivedCharts);
+el("betaPhMinInput").addEventListener("input", renderDerivedCharts);
+el("betaPhMaxInput").addEventListener("input", renderDerivedCharts);
+el("betaMinInput").addEventListener("change", renderDerivedCharts);
+el("betaMaxInput").addEventListener("change", renderDerivedCharts);
+el("betaPhMinInput").addEventListener("change", renderDerivedCharts);
+el("betaPhMaxInput").addEventListener("change", renderDerivedCharts);
+el("logAlphaMinInput").addEventListener("input", renderDerivedCharts);
+el("logAlphaMaxInput").addEventListener("input", renderDerivedCharts);
+el("logAlphaPhMinInput").addEventListener("input", renderDerivedCharts);
+el("logAlphaPhMaxInput").addEventListener("input", renderDerivedCharts);
+el("logAlphaMinInput").addEventListener("change", renderDerivedCharts);
+el("logAlphaMaxInput").addEventListener("change", renderDerivedCharts);
+el("logAlphaPhMinInput").addEventListener("change", renderDerivedCharts);
+el("logAlphaPhMaxInput").addEventListener("change", renderDerivedCharts);
 el("exportXlsxBtn").addEventListener("click", () => {
   exportCurrentDataToXlsx();
 });

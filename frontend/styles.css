@@ -228,10 +228,55 @@ body::before{
   width:auto;
 }
 
-.block-variables{
-  grid-column: 1 / span 1;
-  grid-row: 3;
+.block-variables-layout{
+  grid-column: 1 / span 2;
+  grid-row: 2;
   min-height:420px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:auto 1fr;
+  gap:18px;
+}
+
+.vars-layout-panel{
+  min-height:0;
+  padding:16px 14px 14px;
+}
+
+.vars-panel-inputs{
+  grid-column: 1 / span 2;
+  grid-row: 1;
+  max-width: 500px;   /* ajuste manual */
+  width: 380px;
+  justify-self: start; /* ou center/end */
+}
+
+
+.vars-panel-main{
+  grid-column:1;
+  grid-row:2;
+  width: 180px;
+  max-width: 100%;
+  justify-self: start;
+}
+
+.vars-panel-aux{
+  grid-column:2;
+  grid-row:2;
+  width: 180px;
+  max-width: 100%;
+  justify-self: start;
+}
+
+.vars-panel-inputs .single-ph-section{
+  margin-bottom:0;
+  padding-bottom:0;
+  border-bottom:none;
+}
+
+.vars-panel-inputs .single-ph-controls{
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  margin-bottom:0;
 }
 
 .block-chart{
@@ -240,7 +285,7 @@ body::before{
   justify-self:end;
   min-height:0;
   align-self:start;
-  margin-top:-88px;
+  margin-top:0;
 }
 
 .block-qefchart{
@@ -254,6 +299,22 @@ body::before{
 .block-tauchart{
   grid-column: 5 / span 2;
   grid-row: 3;
+  min-height:320px;
+  margin-top:0;
+  align-self:start;
+}
+
+.block-betachart{
+  grid-column: 3 / span 2;
+  grid-row: 4;
+  min-height:320px;
+  margin-top:0;
+  align-self:start;
+}
+
+.block-logalphachart{
+  grid-column: 5 / span 2;
+  grid-row: 4;
   min-height:320px;
   margin-top:0;
   align-self:start;
@@ -276,17 +337,32 @@ body::before{
   background:linear-gradient(180deg, rgba(28,46,72,.96), rgba(20,36,58,.98));
 }
 
+#structureTitle{
+  display:none;
+}
+#structureBox {
+  flex-grow: 1; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0; /* Essencial para permitir o encolhimento do flex */
+  padding: 10px;
+}
+
 .block-export{
-  grid-column: 3 / span 4;
-  justify-self:end;
-  min-height:150px;
+  grid-column: 1 / span 2;
+  grid-row: 3;
+  justify-self:start;
+  width:fit-content;
+  max-width:100%;
+  min-height:78px;
 }
 
 .export-controls{
-  display:grid;
-  grid-template-columns:max-content max-content;
-  gap:12px;
-  align-items:end;
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 8px;
+  align-items: center; /* Mudei de 'end' para 'center' para melhor alinhamento vertical */
 }
 
 .export-controls #exportFileNameInput{
@@ -295,8 +371,8 @@ body::before{
 }
 
 .export-controls #exportXlsxBtn{
-  width:auto;
-  min-height:34px;
+  width:80px;
+  min-height:28px;
   padding:6px 12px;
   font-size:.9rem;
 }
@@ -310,7 +386,7 @@ body::before{
   border-radius:14px;
   padding:16px 18px;
   min-height:56px;
-  font-size:1.1rem;
+  font-size:0.8rem;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
 }
 
@@ -344,6 +420,10 @@ body::before{
   font-weight:700;
   margin:2px 2px 12px;
   color:var(--text);
+}
+
+.aux-title{
+  margin-top:10px;
 }
 
 .hint{
@@ -386,7 +466,7 @@ body::before{
 .mini-axis-controls{
   margin-top:12px;
   display:grid;
-  grid-template-columns: repeat(4, max-content);
+  grid-template-columns: repeat(5, max-content);
   gap:8px;
   justify-content:start;
   align-items:end;
@@ -419,8 +499,8 @@ body::before{
 }
 
 .axis-input{
-  width:100%;
-  max-width:110px;
+  width:80px;
+  max-width:100px;
   background:#152030;
   border:1px solid rgba(102,168,194,.22);
   color:var(--text);
@@ -458,32 +538,35 @@ th{
   font-weight:700;
 }
 
-.structure{
-  min-height:0;
-  height:100%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-  border:1px solid rgba(255,255,255,.08);
-  border-radius:14px;
-  padding:10px;
-  background:linear-gradient(180deg, rgba(165,203,230,.16), rgba(131,175,206,.10));
-}
+  .structure{
+    min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column; /* Organiza os itens um abaixo do outro */
+  align-items: center;    /* Centraliza horizontalmente */
+  justify-content: space-between; /* Espaça a imagem no topo e o texto na base */
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px;
+  padding: 8px; /* Aumentei um pouco para dar respiro */
+  background: linear-gradient(180deg, rgba(165,203,230,.16), rgba(131,175,206,.10))
+  }
 
-.structure svg{
-  display:block;
-  width:118%;
-  height:118%;
-  max-width:none;
-  max-height:none;
-  margin:auto;
-}
+  .structure svg{
+    display: block;
+  width: 100%;
+  height: auto; /* Permite que a proporção da molécula seja mantida */
+  max-width: 90%; /* Evita que encoste nas bordas */
+  transform: scale(1.0); /* Removi o zoom excessivo que cortava a imagem */
+  margin: auto;
+  }
 
-#structureHint{
-  font-size:10px;
-  line-height:1.25;
-}
+  #structureHint{
+    font-size: 10px;
+  line-height: 1.2;
+  margin-top: auto; /* Força o texto a ficar na parte inferior */
+  text-align: center;
+  }
 
 .footer{
   display:flex;
@@ -508,7 +591,7 @@ th{
 
   .block-controls,
   .block-pka-summary,
-  .block-variables,
+  .block-variables-layout,
   .block-structure,
   .block-footerinfo,
   .block-lang{
@@ -522,6 +605,15 @@ th{
     justify-content:space-between;
   }
 
+  .block-variables-layout{
+    grid-column:span 2;
+    grid-row:auto;
+  }
+
+  .block-footerinfo{
+    grid-row:auto;
+  }
+
   .block-controls .select-stack{
     max-width:100%;
   }
@@ -530,6 +622,8 @@ th{
   .block-chart,
   .block-qefchart,
   .block-tauchart,
+  .block-betachart,
+  .block-logalphachart,
   .block-export{
     grid-column: span 2;
     grid-row:auto;
@@ -540,7 +634,9 @@ th{
   }
 
   .block-qefchart,
-  .block-tauchart{
+  .block-tauchart,
+  .block-betachart,
+  .block-logalphachart{
     margin-top:0;
   }
 }
@@ -571,10 +667,12 @@ th{
   .block-controls,
   .block-pka-summary,
   .block-lang,
-  .block-variables,
+  .block-variables-layout,
   .block-chart,
   .block-qefchart,
   .block-tauchart,
+  .block-betachart,
+  .block-logalphachart,
   .block-export,
   .block-structure,
   .block-footerinfo{
@@ -588,7 +686,9 @@ th{
   }
 
   .block-qefchart,
-  .block-tauchart{
+  .block-tauchart,
+  .block-betachart,
+  .block-logalphachart{
     margin-top:0;
   }
 
@@ -598,6 +698,25 @@ th{
     justify-content:flex-start;
     gap:10px;
     flex-wrap:wrap;
+  }
+
+  .block-variables-layout{
+    grid-column:span 1;
+    grid-row:auto;
+    grid-template-columns:1fr;
+    grid-template-rows:auto;
+    gap:12px;
+  }
+
+  .block-footerinfo{
+    grid-row:auto;
+  }
+
+  .vars-panel-inputs,
+  .vars-panel-main,
+  .vars-panel-aux{
+    grid-column:1;
+    grid-row:auto;
   }
 
   .export-controls{
@@ -659,7 +778,7 @@ th{
   padding: 8px 10px;
   min-height: 40px;
   font-size: .95rem;
-  width: 100%;
+  width: 100px;
 }
 
 .single-ph-results {
@@ -696,4 +815,11 @@ th{
   font-size: 1.1rem;
   font-weight: 600;
   font-family: 'Courier New', monospace;
+}
+
+.block-footerinfo{
+  grid-column: 1 / span 2;
+  grid-row: 4;
+  min-height:180px;
+  align-self:end;
 }

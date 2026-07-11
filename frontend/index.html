@@ -57,37 +57,57 @@
         </section>
       </div>
 
-      <section class="panel block block-variables">
-        <div class="card-title" id="tableTitle">Variáveis</div>
-        
-        <div class="single-ph-section">
-          <div class="single-ph-controls">
-            <div class="single-ph-field">
-              <label for="singlePhInput" id="singlePhLabel">pH:</label>
-              <input id="singlePhInput" type="number" step="0.1" min="0" max="14" value="7" />
-            </div>
-            <div class="single-ph-field">
-              <label for="concentrationInput" id="concentrationLabel">Concentração /(mol/L):</label>
-              <input id="concentrationInput" type="number" step="0.0001" min="0" value="0.0001" />
-            </div>
-            <div class="single-ph-field">
-              <label for="pkwInput" id="pkwLabel">pKw:</label>
-              <input id="pkwInput" type="number" step="0.1" value="14" />
+      <section class="block-variables-layout">
+        <section class="panel vars-layout-panel vars-panel-inputs">
+          <div class="card-title">Parâmetros alteráveis</div>
+
+          <div class="single-ph-section">
+            <div class="single-ph-controls">
+              <div class="single-ph-field">
+                <label for="singlePhInput" id="singlePhLabel">pH:</label>
+                <input id="singlePhInput" type="number" step="0.1" min="0" max="14" value="7" />
+              </div>
+              <div class="single-ph-field">
+                <label for="concentrationInput" id="concentrationLabel">Concentração /(mol/L):</label>
+                <input id="concentrationInput" type="number" step="0.0001" min="0" value="0.01" />
+              </div>
+              <div class="single-ph-field">
+                <label for="pkwInput" id="pkwLabel">pKw:</label>
+                <input id="pkwInput" type="number" step="0.1" value="14" />
+              </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="table-wrap">
-          <table id="varsTable">
-            <thead>
-              <tr>
-                <th id="thName">Variable</th>
-                <th id="thValue">Value</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
+        <section class="panel vars-layout-panel vars-panel-main">
+          <div class="card-title" id="tableTitle">Variáveis</div>
+          <div class="table-wrap">
+            <table id="varsTable">
+              <thead>
+                <tr>
+                  <th id="thName">Variable</th>
+                  <th id="thValue">Value</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel vars-layout-panel vars-panel-aux">
+          <div class="card-title aux-title">Variáveis auxiliares</div>
+          <div class="table-wrap">
+            <table id="varsAuxTable">
+              <thead>
+                <tr>
+                  <th>Variável</th>
+                  <th>Valor</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
       </section>
 
       <section class="panel block block-chart">
@@ -109,7 +129,7 @@
             <label for="fracMaxInput" id="fracMaxLabel">α máx</label>
             <input id="fracMaxInput" class="axis-input" type="number" step="0.01" value="1" min="0" max="1" />
           </div>
-          <button id="applyAxisBtn" class="btn">Aplicar eixos</button>
+          <button id="applyAxisBtn" class="btn">Resetar default</button>
         </div>
         <div class="chart-shell chart-shell-primary">
           <canvas id="alphaChart" height="140"></canvas>
@@ -139,6 +159,7 @@
             <label for="qefMaxInput" id="qefMaxLabel">qef máx</label>
             <input id="qefMaxInput" class="axis-input" type="number" step="0.01" />
           </div>
+          <button id="qefResetAxisBtn" class="btn">Resetar default</button>
         </div>
       </section>
 
@@ -164,6 +185,59 @@
             <label for="tauMaxInput" id="tauMaxLabel">tau máx</label>
             <input id="tauMaxInput" class="axis-input" type="number" step="0.01" />
           </div>
+          <button id="tauResetAxisBtn" class="btn">Resetar default</button>
+        </div>
+      </section>
+
+      <section class="panel block block-betachart">
+        <div class="card-title" id="betaChartTitle">Gráfico beta vs pH</div>
+        <div class="chart-shell chart-shell-secondary">
+          <canvas id="betaChart" height="120"></canvas>
+        </div>
+        <div class="mini-axis-controls" id="betaAxisControls">
+          <div class="axis-field">
+            <label for="betaPhMinInput" id="betaPhMinLabel">pH mín</label>
+            <input id="betaPhMinInput" class="axis-input" type="number" step="0.1" />
+          </div>
+          <div class="axis-field">
+            <label for="betaPhMaxInput" id="betaPhMaxLabel">pH máx</label>
+            <input id="betaPhMaxInput" class="axis-input" type="number" step="0.1" />
+          </div>
+          <div class="axis-field">
+            <label for="betaMinInput" id="betaMinLabel">β mín</label>
+            <input id="betaMinInput" class="axis-input" type="number" step="0.01" />
+          </div>
+          <div class="axis-field">
+            <label for="betaMaxInput" id="betaMaxLabel">β máx</label>
+            <input id="betaMaxInput" class="axis-input" type="number" step="0.01" />
+          </div>
+          <button id="betaResetAxisBtn" class="btn">Resetar default</button>
+        </div>
+      </section>
+
+      <section class="panel block block-logalphachart">
+        <div class="card-title" id="logAlphaChartTitle">Gráfico log alfa vs pH</div>
+        <div class="chart-shell chart-shell-secondary">
+          <canvas id="logAlphaChart" height="120"></canvas>
+        </div>
+        <div class="mini-axis-controls" id="logAlphaAxisControls">
+          <div class="axis-field">
+            <label for="logAlphaPhMinInput" id="logAlphaPhMinLabel">pH mín</label>
+            <input id="logAlphaPhMinInput" class="axis-input" type="number" step="0.1" />
+          </div>
+          <div class="axis-field">
+            <label for="logAlphaPhMaxInput" id="logAlphaPhMaxLabel">pH máx</label>
+            <input id="logAlphaPhMaxInput" class="axis-input" type="number" step="0.1" />
+          </div>
+          <div class="axis-field">
+            <label for="logAlphaMinInput" id="logAlphaMinLabel">log α mín</label>
+            <input id="logAlphaMinInput" class="axis-input" type="number" step="0.1" />
+          </div>
+          <div class="axis-field">
+            <label for="logAlphaMaxInput" id="logAlphaMaxLabel">log α máx</label>
+            <input id="logAlphaMaxInput" class="axis-input" type="number" step="0.1" />
+          </div>
+          <button id="logAlphaResetAxisBtn" class="btn">Resetar default</button>
         </div>
       </section>
 
@@ -180,7 +254,7 @@
             <label for="exportFileNameInput" id="exportFileNameLabel">Nome do arquivo</label>
             <input id="exportFileNameInput" class="axis-input" type="text" value="alphadist_export" />
           </div>
-          <button id="exportXlsxBtn" class="btn">Exportar XLSX</button>
+          <button id="exportXlsxBtn" class="btn">OK</button>
         </div>
         <div class="hint" id="exportHint">Ao exportar, voce escolhe local e nome final do arquivo.</div>
       </section>
