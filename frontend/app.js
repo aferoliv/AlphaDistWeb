@@ -16,6 +16,7 @@ let singlePhDebounceTimer = null;
 let axisDebounceTimer = null;
 let alphaDataDebounceTimer = null;
 let structureRenderStatus = { mode: "unknown", reason: "" };
+let structureZoomed = false;
 
 const DEFAULT_AXES = {
   phMin: 1,
@@ -91,7 +92,23 @@ function applyTexts(){
   if(sysSel.options.length === 1 && sysSel.options[0].value === "")
     sysSel.options[0].textContent = t("system_placeholder");
 
+  updateStructureZoomButton();
   updateStructureHint();
+}
+
+function updateStructureZoomButton(){
+  const zoomBtn = el("structureZoomBtn");
+  if (!zoomBtn) return;
+  zoomBtn.textContent = structureZoomed ? t("structure_zoom_out") : t("structure_zoom_in");
+}
+
+function toggleStructureZoom(){
+  structureZoomed = !structureZoomed;
+  const structureBox = el("structureBox");
+  if (structureBox) {
+    structureBox.classList.toggle("zoomed", structureZoomed);
+  }
+  updateStructureZoomButton();
 }
 
 function detectStructureStatus(svgText){
@@ -1357,6 +1374,7 @@ el("logAlphaPhMaxInput").addEventListener("change", renderDerivedCharts);
 el("exportXlsxBtn").addEventListener("click", () => {
   exportCurrentDataToXlsx();
 });
+el("structureZoomBtn").addEventListener("click", toggleStructureZoom);
 el("singlePhInput").addEventListener("keypress", (e) => {
   if (e.key === "Enter") {
     if (singlePhDebounceTimer) {

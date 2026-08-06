@@ -20,6 +20,8 @@
   "structure_reason_render_failed": "Falha ao renderizar estrutura",
   "structure_reason_smiles_empty": "SMILES vazio",
   "structure_reason_rdkit_unavailable": "RDKit indisponível",
+  "structure_zoom_in": "Zoom +",
+  "structure_zoom_out": "Zoom normal",
   "footer_text": "Cálculos no servidor (Python + SQL via Podman).",
   "th_name": "Variável",
   "th_value": "Valor",

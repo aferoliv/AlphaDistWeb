@@ -1,4 +1,4 @@
-<!doctype html>
+ <!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
@@ -25,7 +25,7 @@
 
     <main class="grid-6">
       <section class="panel block block-controls">
-        <div class="card-title" id="controlsTitle">Controles</div>
+        <div class="card-title" id="controlsTitle">Seleção dos Sistemas</div>
         <div class="select-stack">
           <select id="categorySelect" class="control"></select>
           <select id="systemSelect" class="control"></select>
@@ -33,8 +33,11 @@
       </section>
 
       <section class="panel block block-structure">
-        <div class="card-title" id="structureTitle">Structure</div>
+        <div class="card-title" id="structureTitle">Estrutura</div>
         <div id="structureBox" class="structure"></div>
+        <div class="structure-actions">
+          <button id="structureZoomBtn" class="btn btn-compact">Zoom</button>
+        </div>
         <div class="hint" id="structureHint">Loaded from SMILES on server.</div>
       </section>
 
@@ -59,7 +62,7 @@
 
       <section class="block-variables-layout">
         <section class="panel vars-layout-panel vars-panel-inputs">
-          <div class="card-title">Parâmetros alteráveis</div>
+          <div class="card-title">Parâmetros Iniciais</div>
 
           <div class="single-ph-section">
             <div class="single-ph-controls">
@@ -68,7 +71,7 @@
                 <input id="singlePhInput" type="number" step="0.1" min="0" max="14" value="7" />
               </div>
               <div class="single-ph-field">
-                <label for="concentrationInput" id="concentrationLabel">Concentração /(mol/L):</label>
+                <label for="concentrationInput" id="concentrationLabel">conc /(mol/L):</label>
                 <input id="concentrationInput" type="number" step="0.0001" min="0" value="0.01" />
               </div>
               <div class="single-ph-field">
@@ -95,7 +98,7 @@
         </section>
 
         <section class="panel vars-layout-panel vars-panel-aux">
-          <div class="card-title aux-title">Variáveis auxiliares</div>
+          <div class="card-title aux-title">Variáveis</div>
           <div class="table-wrap">
             <table id="varsAuxTable">
               <thead>
@@ -111,7 +114,7 @@
       </section>
 
       <section class="panel block block-chart">
-        <div class="card-title" id="chartTitle">Gráfico de distribuição de Espécies</div>
+        <div class="card-title" id="chartTitle">Diagrama de Distribuição de Espécies</div>
         <div class="axis-controls" id="axisControls">
           <div class="axis-field">
             <label for="phMinInput" id="phMinLabel">pH mín</label>
