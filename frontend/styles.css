@@ -822,4 +822,8 @@ th{
   grid-row: 4;
   min-height:180px;
   align-self:end;
+}#pkwLabel {
+  width: 100px;
+  text-align: right;
 }
+
