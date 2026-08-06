@@ -544,7 +544,7 @@ th{
   display: flex;
   flex-direction: column; /* Organiza os itens um abaixo do outro */
   align-items: center;    /* Centraliza horizontalmente */
-  justify-content: space-between; /* Espa√ßa a imagem no topo e o texto na base */
+  justify-content: space-between; /* Espa+∫a a imagem no topo e o texto na base */
   overflow: hidden;
   border: 1px solid rgba(255,255,255,.08);
   border-radius: 14px;
@@ -555,7 +555,7 @@ th{
   .structure svg{
     display: block;
   width: 100%;
-  height: auto; /* Permite que a propor√ß√£o da mol√©cula seja mantida */
+  height: auto; /* Permite que a propor+∫+˙o da mol+Æcula seja mantida */
   max-width: 90%; /* Evita que encoste nas bordas */
   transform: scale(1.0); /* Removi o zoom excessivo que cortava a imagem */
   margin: auto;
@@ -564,7 +564,7 @@ th{
   #structureHint{
     font-size: 10px;
   line-height: 1.2;
-  margin-top: auto; /* For√ßa o texto a ficar na parte inferior */
+  margin-top: auto; /* For+∫a o texto a ficar na parte inferior */
   text-align: center;
   }
 
@@ -763,11 +763,11 @@ th{
   gap: 6px;
 }
 
-.single-ph-controls label {
-  color: var(--muted);
-  font-size: .82rem;
-  font-weight: 600;
-  white-space: nowrap;
+
+
+#pkwLabel {
+  width: 100px;
+  text-align: right;
 }
 
 .single-ph-controls input {
@@ -822,8 +822,6 @@ th{
   grid-row: 4;
   min-height:180px;
   align-self:end;
-}#pkwLabel {
-  width: 100px;
-  text-align: right;
 }
+
 
