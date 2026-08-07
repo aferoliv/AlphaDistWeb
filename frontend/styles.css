@@ -52,7 +52,7 @@ body::before{
   width:max-content;
   font-size:2.1rem;
   letter-spacing:.04em;
-  background:linear-gradient(180deg, rgba(45,78,118,.42), rgba(31,55,84,.42));
+  background:#ffffff;
 }
 
 .header-panel{
@@ -584,10 +584,10 @@ th{
   align-items: center;    /* Centraliza horizontalmente */
   justify-content: space-between; /* Espaça a imagem no topo e o texto na base */
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,.08);
+  border: 1px solid rgba(12,62,92,.25);
   border-radius: 14px;
   padding: 8px; /* Aumentei um pouco para dar respiro */
-  background: linear-gradient(180deg, rgba(165,203,230,.16), rgba(131,175,206,.10))
+  background: #ffffff;
   }
 
   .structure svg{
