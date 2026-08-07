@@ -17,7 +17,7 @@ def alpha(pka_values: list[float] | tuple[float, ...], ph: float) -> list[float]
     normalized_pka = normalize_pka_values(pka_values)
     terms = [1.0]
     cumulative = 0.0
-
+ 
     for index, pka in enumerate(normalized_pka, start=1):
         cumulative += pka
         terms.append(math.pow(10.0, index * ph - cumulative))
@@ -47,14 +47,14 @@ def nbar(alpha_values: list[float]) -> float:
     return sum(index * fraction for index, fraction in enumerate(alpha_values))
 
 
-def beta_system(alpha_values: list[float]) -> float:
+def beta_system(alpha_values: list[float], concentration: float = 1.0) -> float:
     """Buffer function from the acid-base system only: d(nbar)/d(pH)."""
     nbar_value = nbar(alpha_values)
     variance_term = sum(
         fraction * ((index - nbar_value) ** 2)
         for index, fraction in enumerate(alpha_values)
     )
-    return math.log(10.0) * variance_term
+    return concentration * math.log(10.0) * variance_term
 
 
 def beta_wat(ph: float, pkw: float = DEFAULT_PKW) -> float:
@@ -63,13 +63,18 @@ def beta_wat(ph: float, pkw: float = DEFAULT_PKW) -> float:
     return math.log(10.0) * (h_plus + oh_minus)
 
 
-def beta_total(alpha_values: list[float], ph: float, pkw: float = DEFAULT_PKW) -> float:
-    return beta_system(alpha_values) + beta_wat(ph=ph, pkw=pkw)
+def beta_total(
+    alpha_values: list[float],
+    ph: float,
+    concentration: float = 1.0,
+    pkw: float = DEFAULT_PKW,
+) -> float:
+    return beta_system(alpha_values, concentration=concentration) + beta_wat(ph=ph, pkw=pkw)
 
 
-def beta(alpha_values: list[float]) -> float:
+def beta(alpha_values: list[float], concentration: float = 1.0) -> float:
     """Backward-compatible alias for system beta."""
-    return beta_system(alpha_values)
+    return beta_system(alpha_values, concentration=concentration)
 
 
 def wat(ph: float, pkw: float = DEFAULT_PKW) -> float:
@@ -92,7 +97,7 @@ def build_system_function_values(
     qef_value = qef(max_charge, alpha_values)
     wat_value = wat(ph=ph, pkw=pkw)
     nbar_value = nbar(alpha_values)
-    beta_system_value = beta_system(alpha_values)
+    beta_system_value = beta_system(alpha_values, concentration=concentration)
     beta_wat_value = beta_wat(ph=ph, pkw=pkw)
     beta_total_value = beta_system_value + beta_wat_value
 

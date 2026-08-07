@@ -409,7 +409,7 @@ function buildTauDataset(alphaDatasets, maxCharge, concentration, pkw){
   }));
 }
 
-function buildBetaDatasets(alphaDatasets, pkw){
+function buildBetaDatasets(alphaDatasets, pkw, concentration){
   if (!Array.isArray(alphaDatasets) || alphaDatasets.length === 0) {
     return { system: [], wat: [], total: [] };
   }
@@ -434,7 +434,7 @@ function buildBetaDatasets(alphaDatasets, pkw){
       return acc + (fraction * delta * delta);
     }, 0);
 
-    const betaSystem = ln10 * variance;
+    const betaSystem = concentration * ln10 * variance;
     const hPlus = Math.pow(10, -ph);
     const ohMinus = Math.pow(10, ph - pkw);
     const betaWat = Math.log(10) * (hPlus + ohMinus);
@@ -619,7 +619,7 @@ function buildTauChart(alphaDatasets, axes, maxCharge, concentration, pkw, tauAx
   });
 }
 
-function buildBetaChart(alphaDatasets, axes, pkw, betaAxes){
+function buildBetaChart(alphaDatasets, axes, pkw, concentration, betaAxes){
   const oldCanvas = el("betaChart");
   const container = oldCanvas.parentElement;
 
@@ -635,7 +635,7 @@ function buildBetaChart(alphaDatasets, axes, pkw, betaAxes){
   newCanvas.style.maxHeight = "260px";
   container.appendChild(newCanvas);
 
-  const beta = buildBetaDatasets(alphaDatasets, pkw);
+  const beta = buildBetaDatasets(alphaDatasets, pkw, concentration);
   const ctx = newCanvas.getContext("2d");
 
   window.betaChart = new Chart(ctx, {
@@ -790,11 +790,12 @@ function renderDerivedCharts(){
   const safePkw = Number.isFinite(pkw) ? pkw : DEFAULT_PKW;
   const derivedAxes = getDerivedAxisSettings();
 
-  buildBetaChart(latestAlphaDatasets, latestAxes, safePkw, derivedAxes.beta);
+  const concentration = Number(el("concentrationInput").value);
+  const safeConcentration = Number.isFinite(concentration) ? concentration : 0;
+  buildBetaChart(latestAlphaDatasets, latestAxes, safePkw, safeConcentration, derivedAxes.beta);
   buildLogAlphaChart(latestAlphaDatasets, latestAxes, derivedAxes.logAlpha);
 
   const maxCharge = systemLibrary.getSelectedSystemState().maxCharge ?? 0;
-  const concentration = Number(el("concentrationInput").value);
 
   if (!Number.isFinite(concentration) || !Number.isFinite(pkw)) {
     return;
@@ -865,13 +866,13 @@ function renderVariablePanels(rows){
   const auxiliaryKeys = new Set(["qef", "tau", "wat", "qquad", "qwat", "beta", "beta_wat", "beta_total"]);
   const auxLabelByKey = {
     qef: "qef",
-    tau: "tau",
+    tau: "τ",
     wat: "Wat",
     qquad: "qquad",
     qwat: "qwat",
-    beta: "beta",
-    beta_wat: "beta_wat",
-    beta_total: "beta_total",
+    beta: "β",
+    beta_wat: "β_wat",
+    beta_total: "β_total",
   };
 
   const primaryRows = [];
